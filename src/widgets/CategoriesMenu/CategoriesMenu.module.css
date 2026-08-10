@@ -1,0 +1,96 @@
+.wrapper {
+  position: relative;
+  display: inline-block;
+}
+ 
+.trigger {
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #253017;
+}
+
+.trigger:hover {
+  background: #DEEBC5;
+}
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 36px;
+  width: 1136px;
+  background: #FFFFFF;
+  border: 1px solid #69735D;
+  border-radius: 12px;
+  padding: 60px;
+  z-index: 100;
+  margin-top: 25px;
+}
+
+.up .dropdown {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: 25px;
+}
+
+.grid {
+ display: grid;
+  grid-template-columns: repeat(2, 488px);
+  gap: 40px;
+}
+
+.category {
+  display: flex;
+  gap: 12px;
+  width: 488px;
+}
+
+.categoryColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 436px;
+}
+
+.categoryTitle {
+  margin: 0;
+  font-family: Jost, sans-serif;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 28px;
+  letter-spacing: -0.011em;
+  color: #253017;
+}
+
+.icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.subcategoryList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.subcategoryList li {
+  margin-bottom: 6px;
+}
+
+.subcategoryLink {
+  font-family: Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.02em;
+  color: #253017;
+  text-decoration: none;
+}
+
+.subcategoryLink:hover {
+  color: #508826;
+}
