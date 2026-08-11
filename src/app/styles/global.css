@@ -30,8 +30,8 @@
 @font-face {
   font-family: Open-Sans;
   src:
-    url('@/assets/fonts/OpenSans/OpenSans-Semibold.woff2') format('woff2'),
-    url('@/assets/fonts/OpenSans/OpenSans-Semibold.woff') format('woff');
+    url('@/assets/fonts/Open_Sans/OpenSans-SemiBold.woff2') format('woff2'),
+    url('@/assets/fonts/Open_Sans/OpenSans-SemiBold.woff') format('woff');
   font-weight: 600;
   font-display: swap;
 }
