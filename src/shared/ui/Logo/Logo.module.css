@@ -12,6 +12,7 @@
 }
 
 .text {
+  color: var(--color-text);
   font-family: Jost, sans-serif;
   font-size: 24px;
   font-weight: 600;
