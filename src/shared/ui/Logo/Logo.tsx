@@ -1,5 +1,5 @@
 import styles from './Logo.module.css'
-import logo from '../../assets/Icons/logo.svg'
+import logo from '../../../assets/Icons/logo.svg'
 
 export const Logo = () => {
   return (
