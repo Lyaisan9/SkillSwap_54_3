@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import styles from './CategoriesMenu.module.css'
+import { fetchCategories } from '@/api/categories'
 
 type Category = {
   id: number
@@ -18,10 +19,9 @@ export const CategoriesMenu = ({ direction = 'down' }: Props) => {
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    fetch('/db/categories.json')
-      .then((res) => res.json())
-      .then((data) => setCategories(data.categories))
-      .catch(() => {})
+    fetchCategories()
+      .then(setCategories)
+      .catch((err) => console.error('Ошибка загрузки категорий:', err))
   }, [])
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export const CategoriesMenu = ({ direction = 'down' }: Props) => {
         setIsOpen(false)
       }
     }
-    
+
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsOpen(false)
     }
@@ -47,13 +47,18 @@ export const CategoriesMenu = ({ direction = 'down' }: Props) => {
   }, [isOpen])
 
   return (
-    <div className={`${styles.wrapper} ${direction === 'up' ? styles.up : ''}`}>
+    <div className={`${styles.wrapper} ${direction === 'up' ? styles.up : ''}`} ref={menuRef}>
       <button className={styles.trigger} onClick={() => setIsOpen(!isOpen)}>
         Все навыки
+        <img
+          src="/icons/arrow-down.svg"
+          alt="Стрелка вниз"
+          className={`${styles.arrow} ${isOpen ? styles.arrowOpen : ''}`}
+        />
       </button>
 
       {isOpen && (
-        <div className={styles.dropdown} ref={menuRef}>
+        <div className={styles.dropdown}>
           <div className={styles.grid}>
             {categories.map((category) => (
               <div key={category.id} className={styles.category}>
@@ -63,7 +68,7 @@ export const CategoriesMenu = ({ direction = 'down' }: Props) => {
                   <ul className={styles.subcategoryList}>
                     {category.subcategories.map((sub) => (
                       <li key={sub}>
-                        <a href="#" className={styles.subcategoryLink}>
+                        <a className={styles.subcategoryLink} onClick={() => setIsOpen(false)}>
                           {sub}
                         </a>
                       </li>

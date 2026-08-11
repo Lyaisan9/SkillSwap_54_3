@@ -8,11 +8,11 @@
   border: none;
   cursor: pointer;
   font-size: 16px;
-  color: #253017;
+  color: var(--color-text);
 }
 
 .trigger:hover {
-  background: #DEEBC5;
+  background: var(--color-primary-hover); 
 }
 
 .dropdown {
@@ -20,8 +20,8 @@
   top: 100%;
   left: 36px;
   width: 1136px;
-  background: #FFF;
-  border: 1px solid #69735D;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 60px;
   z-index: 100;
@@ -61,7 +61,7 @@
   font-size: 24px;
   line-height: 28px;
   letter-spacing: -0.011em;
-  color: #253017;
+  color: var(--color-text);
 }
 
 .icon {
@@ -87,10 +87,22 @@
   font-size: 16px;
   line-height: 24px;
   letter-spacing: 0.02em;
-  color: #253017;
+  color:  var(--color-text);
   text-decoration: none;
 }
 
 .subcategoryLink:hover {
-  color: #508826;
+  color:  var(--color-text-link);
+}
+
+.arrow {
+  display: inline-block;
+  margin-left: 8px;
+  width: 16px;
+  height: 8px;
+  transition: transform 0.2s;
+}
+
+.arrowOpen {
+  transform: rotate(180deg);
 }
