@@ -5,8 +5,11 @@ import logo from '@/assets/Icons/logo.svg'
 
 export const Logo = () => {
   return (
-    <Link to={ROUTES.HOME} className={styles.logo}>
-      <img className={styles.image} src={logo} alt="SkillSwap" />
+    <Link
+      to={ROUTES.HOME}
+      className={styles.logo}
+    >
+      <img className={styles.image} src={logo} alt="" />
       <span className={styles.text}>SkillSwap</span>
     </Link>
   )

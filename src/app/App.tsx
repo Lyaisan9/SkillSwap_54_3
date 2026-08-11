@@ -1,6 +1,6 @@
 import { StoreProvider } from './providers/StoreProvider'
 import { AppRouter } from './providers/RouterProvider'
-import '@/app/styles/global.css'
+import './styles/global.css'
 
 export function App() {
   return (
