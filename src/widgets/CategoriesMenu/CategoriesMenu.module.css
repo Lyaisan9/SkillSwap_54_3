@@ -2,7 +2,7 @@
   position: relative;
   display: inline-block;
 }
- 
+
 .trigger {
   padding: 10px 20px;
   border: none;
@@ -12,7 +12,7 @@
 }
 
 .trigger:hover {
-  background: var(--color-primary-hover); 
+  background: var(--color-primary-hover);
 }
 
 .dropdown {
@@ -36,7 +36,7 @@
 }
 
 .grid {
- display: grid;
+  display: grid;
   grid-template-columns: repeat(2, 488px);
   gap: 40px;
 }
@@ -82,13 +82,16 @@
 }
 
 .subcategoryLink {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
   font-family: Roboto, sans-serif;
   font-weight: 400;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: 0.02em;
-  color:  var(--color-text);
-  text-decoration: none;
+  color: var(--color-text);
 }
 
 .subcategoryLink:hover {

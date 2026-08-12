@@ -1,13 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import styles from './CategoriesMenu.module.css'
-import { fetchCategories } from '@/api/categories'
-
-type Category = {
-  id: number
-  name: string
-  icon: string
-  subcategories: string[]
-}
+import { fetchCategories, type Category } from '@/api/categories'
 
 type Props = {
   direction?: 'down' | 'up'
@@ -16,12 +9,16 @@ type Props = {
 export const CategoriesMenu = ({ direction = 'down' }: Props) => {
   const [isOpen, setIsOpen] = useState(false)
   const [categories, setCategories] = useState<Category[]>([])
+
   const menuRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     fetchCategories()
       .then(setCategories)
-      .catch((err) => console.error('Ошибка загрузки категорий:', err))
+      .catch((err) => {
+        console.error('Ошибка загрузки категорий:', err)
+      })
   }, [])
 
   useEffect(() => {
@@ -34,7 +31,10 @@ export const CategoriesMenu = ({ direction = 'down' }: Props) => {
     }
 
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false)
+      if (e.key === 'Escape') {
+        setIsOpen(false)
+        triggerRef.current?.focus()
+      }
     }
 
     document.addEventListener('mousedown', handleClickOutside)
@@ -48,37 +48,52 @@ export const CategoriesMenu = ({ direction = 'down' }: Props) => {
 
   return (
     <div className={`${styles.wrapper} ${direction === 'up' ? styles.up : ''}`} ref={menuRef}>
-      <button className={styles.trigger} onClick={() => setIsOpen(!isOpen)}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={styles.trigger}
+        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-haspopup="true"
+      >
         Все навыки
         <img
           src="/icons/arrow-down.svg"
-          alt="Стрелка вниз"
+          alt=""
           className={`${styles.arrow} ${isOpen ? styles.arrowOpen : ''}`}
         />
       </button>
 
       {isOpen && (
-        <div className={styles.dropdown}>
-          <div className={styles.grid}>
-            {categories.map((category) => (
-              <div key={category.id} className={styles.category}>
-                <img src={category.icon} alt="" className={styles.icon} />
-                <div className={styles.categoryColumn}>
-                  <h3 className={styles.categoryTitle}>{category.name}</h3>
-                  <ul className={styles.subcategoryList}>
-                    {category.subcategories.map((sub) => (
-                      <li key={sub}>
-                        <a className={styles.subcategoryLink} onClick={() => setIsOpen(false)}>
-                          {sub}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+        <nav aria-label="Категории навыков">
+          <div className={styles.dropdown}>
+            <div className={styles.grid}>
+              {categories.map((category) => (
+                <div key={category.id} className={styles.category}>
+                  <img src={category.icon} alt="" className={styles.icon} />
+
+                  <div className={styles.categoryColumn}>
+                    <h3 className={styles.categoryTitle}>{category.name}</h3>
+
+                    <ul className={styles.subcategoryList}>
+                      {category.subcategories.map((sub) => (
+                        <li key={sub}>
+                          <button
+                            type="button"
+                            className={styles.subcategoryLink}
+                            onClick={() => setIsOpen(false)}
+                          >
+                            {sub}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        </nav>
       )}
     </div>
   )

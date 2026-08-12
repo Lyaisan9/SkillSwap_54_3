@@ -1,5 +1,5 @@
 // TODO: реализовать страницу CatalogPage
-import { CategoriesMenu } from '@/widgets/CategoriesMenu/CategoriesMenu'
+import { CategoriesMenu } from '@/widgets/CategoriesMenu'
 export default function CatalogPage() {
   return (
     <main>
