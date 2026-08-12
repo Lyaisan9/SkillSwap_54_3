@@ -1,0 +1,24 @@
+.like {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-lg);
+  height: var(--space-lg);
+  color: var(--color-text);
+}
+
+.icon {
+  width: 20px;
+  height: var(--space-lg);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.like[aria-pressed='true'] {
+  color: var(--color-primary);
+}
+
+.like[aria-pressed='true'] .icon {
+  fill: currentcolor;
+}
