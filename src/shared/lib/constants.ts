@@ -26,3 +26,22 @@ export const LOCAL_STORAGE_KEYS = {
   REQUESTS: 'skillswap_requests',
   THEME: 'skillswap_theme',
 } as const
+
+export const MOCK_CITIES = [
+  { id: '1', name: 'Москва' },
+  { id: '2', name: 'Санкт-Петербург' },
+  { id: '3', name: 'Казань' },
+  { id: '4', name: 'Новосибирск' },
+  { id: '5', name: 'Екатеринбург' },
+  { id: '6', name: 'Самара' },
+  { id: '7', name: 'Омск' },
+  { id: '8', name: 'Ростов-на-Дону' },
+  { id: '9', name: 'Уфа' },
+  { id: '10', name: 'Красноярск' },
+  { id: '11', name: 'Воронеж' },
+  { id: '12', name: 'Пермь' },
+  { id: '13', name: 'Волгоград' },
+  { id: '14', name: 'Краснодар' },
+  { id: '15', name: 'Нижний Новгород' },
+  { id: '16', name: 'Челябинск' }
+] as const
