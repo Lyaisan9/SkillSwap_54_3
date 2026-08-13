@@ -97,6 +97,7 @@ font-display: swap;
 
   /* Typography */
   --font-sans: system-ui, -apple-system, sans-serif;
+  --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
   --font-size-lg: 1.125rem;
@@ -107,6 +108,7 @@ font-display: swap;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
+  --radius-xl: 20px;
 
   /* Shadows */
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 5%);
