@@ -1,4 +1,5 @@
-.card {
+
+.cardBody {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -6,30 +7,12 @@
   width: 100%;
   max-width: 400px;
   padding: var(--space-lg);
-  background-color: var(--color-bg-secondary);
-  border: 1px solid var(--color-disabled);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
 }
 
-/* ── Favorite heart ── */
-
-.favoriteButton {
+.likeButton {
   position: absolute;
   top: var(--space-lg);
   right: var(--space-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  color: var(--color-text);
-  border-radius: 50%;
-  transition: color 0.15s ease;
-}
-
-.favoriteButton:hover {
-  color: var(--color-primary-pressed);
 }
 
 /* ── Header: avatar + name/location ── */
@@ -86,51 +69,6 @@
   color: var(--color-text);
 }
 
-.skillList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  list-style: none;
-}
-
-.skillTag {
-  padding: 6px 14px;
-  font-size: var(--font-size-sm);
-  color: var(--color-text);
-  white-space: nowrap;
-  border-radius: var(--radius-md);
-  background-color: var(--color-tag-business);
-}
-
-.skillTagMore {
-  color: var(--color-text-secondary);
-  background-color: var(--color-tag-more);
-}
-
-.tagBusiness {
-  background-color: var(--color-tag-business);
-}
-
-.tagCreative {
-  background-color: var(--color-tag-creative);
-}
-
-.tagLanguages {
-  background-color: var(--color-tag-languages);
-}
-
-.tagEducation {
-  background-color: var(--color-tag-education);
-}
-
-.tagHome {
-  background-color: var(--color-tag-home);
-}
-
-.tagHealth {
-  background-color: var(--color-tag-health);
-}
-
 /* ── Bottom button: shared base ── */
 
 .detailsButton,
@@ -160,7 +98,7 @@
 }
 
 .detailsButton:active {
-  color: #fff;
+  color: var(--color-bg-secondary);
   background-color: var(--color-primary-pressed);
 }
 

@@ -1,45 +1,14 @@
 import { Link } from 'react-router-dom'
+import { Card } from '@/shared/ui/Card'
+import { Like } from '@/shared/ui/Like'
+import { TagGroup } from '@/shared/ui/Tag'
 import { formatAge } from '@/shared/lib/helpers'
-import { HeartIcon, ClockIcon } from './icons'
+import { ClockIcon } from './icons'
 import styles from './UserCard.module.css'
 import type { UserCardProps, UserCardSkill } from './UserCard.types'
 
-const TAG_COLOR_CLASSES = [
-  styles.tagBusiness,
-  styles.tagCreative,
-  styles.tagLanguages,
-  styles.tagEducation,
-  styles.tagHome,
-  styles.tagHealth,
-] as const
-
-type SkillListProps = {
-  skills: UserCardSkill[]
-  maxVisible: number
-}
-
-const SkillList = ({ skills, maxVisible }: SkillListProps) => {
-  if (skills.length === 0) return null
-
-  const visibleSkills = skills.slice(0, maxVisible)
-  const hiddenCount = skills.length - visibleSkills.length
-
-  return (
-    <ul className={styles.skillList}>
-      {visibleSkills.map((skill, index) => (
-        <li
-          key={skill.id}
-          className={`${styles.skillTag} ${TAG_COLOR_CLASSES[index % TAG_COLOR_CLASSES.length]}`}
-        >
-          {skill.title}
-        </li>
-      ))}
-      {hiddenCount > 0 && (
-        <li className={`${styles.skillTag} ${styles.skillTagMore}`}>+{hiddenCount}</li>
-      )}
-    </ul>
-  )
-}
+const toTagItems = (skills: UserCardSkill[]) =>
+  skills.map((skill) => ({ text: skill.title, variant: skill.category }))
 
 export const UserCard = ({
   id,
@@ -49,7 +18,6 @@ export const UserCard = ({
   avatarUrl,
   canTeach,
   wantsToLearn,
-  maxVisibleSkills = 3,
   isFavorite = false,
   onToggleFavorite,
   exchangeProposed = false,
@@ -58,16 +26,12 @@ export const UserCard = ({
   className = '',
 }: UserCardProps) => {
   return (
-    <article className={`${styles.card} ${className}`}>
-      <button
-        type="button"
-        className={styles.favoriteButton}
+    <Card className={`${styles.cardBody} ${className}`}>
+      <Like
+        className={styles.likeButton}
+        active={isFavorite}
         onClick={() => onToggleFavorite?.(id)}
-        aria-pressed={isFavorite}
-        aria-label={isFavorite ? 'Убрать из избранного' : 'Добавить в избранное'}
-      >
-        <HeartIcon filled={isFavorite} />
-      </button>
+      />
 
       <div className={styles.header}>
         <img className={styles.avatar} src={avatarUrl} alt="" />
@@ -81,12 +45,12 @@ export const UserCard = ({
 
       <div className={styles.section}>
         <h4 className={styles.sectionTitle}>Может научить:</h4>
-        <SkillList skills={canTeach} maxVisible={maxVisibleSkills} />
+        {canTeach.length > 0 && <TagGroup tags={toTagItems(canTeach)} />}
       </div>
 
       <div className={styles.section}>
         <h4 className={styles.sectionTitle}>Хочет научиться:</h4>
-        <SkillList skills={wantsToLearn} maxVisible={maxVisibleSkills} />
+        {wantsToLearn.length > 0 && <TagGroup tags={toTagItems(wantsToLearn)} />}
       </div>
 
       {exchangeProposed ? (
@@ -103,6 +67,6 @@ export const UserCard = ({
           Подробнее
         </button>
       )}
-    </article>
+    </Card>
   )
 }

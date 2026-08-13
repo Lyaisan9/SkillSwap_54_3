@@ -1,12 +1,22 @@
+import type { TagProps } from '@/shared/ui/Tag'
+
+/**
+ * Категория навыка — определяет цвет тега.
+ * Совпадает с вариантами Tag, кроме служебного 'more' (он для счётчика +N).
+ * Тип берём из самого Tag (TagProps['variant']), а не заводим свой список
+ * заново — так они не разъедутся, если в Tag добавят/переименуют категорию.
+ */
+export type SkillCategory = Exclude<NonNullable<TagProps['variant']>, 'more'>
+
 /**
  * Один навык в списке «Может научить» / «Хочет научиться».
- * Компонент карточки не знает про API — он ожидает уже готовые,
- * человекочитаемые данные, а не id'шники из users.json/skills.json.
- * Сопоставление id → title делает слой данных (api/сущности), не карточка.
+ * Карточка не ходит в моки за категорией — она приходит уже готовой в пропсах.
+ * Сопоставление id → title → category делает слой данных, не UserCard.
  */
 export interface UserCardSkill {
   id: string
   title: string
+  category: SkillCategory
 }
 
 export interface UserCardProps {
@@ -19,8 +29,6 @@ export interface UserCardProps {
   avatarUrl: string
   canTeach: UserCardSkill[]
   wantsToLearn: UserCardSkill[]
-  /** сколько тегов показывать в каждом блоке до появления счётчика +N. По умолчанию 3 */
-  maxVisibleSkills?: number
   /** заполнено ли сердечко */
   isFavorite?: boolean
   onToggleFavorite?: (id: string) => void
