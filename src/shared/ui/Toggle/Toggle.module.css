@@ -1,0 +1,52 @@
+.toggle {
+  position: relative;
+  display: inline-block;
+  width: 33px;   
+  height: 20px;  
+  cursor: pointer;
+}
+
+.input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+/* Дорожка (фон) */
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-toggle); 
+  transition: 0.3s;
+  border-radius: 100px;
+}
+
+
+.slider::before {
+  content: "";
+  position: absolute;
+  width: 17.42px;      
+  height: 17.42px;    
+  left: 1.29px;        
+  top: 1.29px;         
+  background-color: var(--color-bg-secondary);
+  transition: 0.3s;
+  border-radius: 50%;  
+  box-shadow: var(--shadow-sm);
+}
+
+/* Включенное состояние  */
+.input:checked + .slider {
+  background-color:var(--color-primary);
+}
+
+/* Включенное состояние */
+.input:checked + .slider::before {
+  transform: translateX(13px);
+  border-color: var(--color-primary)
+}
