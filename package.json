@@ -17,12 +17,9 @@
   "dependencies": {
     "@reduxjs/toolkit": "^2.3.0",
     "axios": "^1.7.9",
-<<<<<<< HEAD
     "date": "^2.0.6",
     "fns": "^1.0.0",
-=======
     "clsx": "^2.1.1",
->>>>>>> develop
     "react": "^18.3.1",
     "react-datepicker": "^9.1.0",
     "react-dom": "^18.3.1",
