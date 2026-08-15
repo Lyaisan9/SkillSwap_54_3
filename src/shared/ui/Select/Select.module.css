@@ -16,7 +16,7 @@
   cursor: pointer;
   padding: 12px 20px;
   gap: 10px;
-  font-family: 'Roboto', sans-serif;
+  font-family: Roboto, sans-serif;
   font-weight: 400;
   font-size: 16px;
   color: var(--color-text);
@@ -42,7 +42,7 @@
 }
 
 .selectedText {
-  font-family: 'Roboto', sans-serif;
+  font-family: Roboto, sans-serif;
   font-size: 16px;
   color: var(--color-text);
   font-weight: 400;
@@ -54,14 +54,14 @@
   cursor: not-allowed;
 }
 
-/*  Поле поиска в триггере*/
+/*  Поле поиска в триггере */
 .searchInputTrigger {
   flex: 1;
   height: 100%;
   border: none;
   outline: none;
   background: transparent;
-  font-family: 'Roboto', sans-serif;
+  font-family: Roboto, sans-serif;
   font-size: 16px;
   color: var(--color-text);
   letter-spacing: 0.02em;
@@ -97,11 +97,8 @@
   width: 100%;
   background-color: var(--color-bg-secondary);
   border: 1px solid var(--color-text-secondary) ;
-  border-top-left-radius: 0px ;
-  border-top-right-radius: 0px ;
-  border-bottom-left-radius: 12px ;
-  border-bottom-right-radius: 12px ; 
-  padding: 16px 0px 8px ; 
+  border-radius: 0 0 12px 12px; 
+  padding: 16px 0 8px ; 
   z-index: 1000 ; 
   box-shadow: var(--shadow-sm);
   box-sizing: border-box;
@@ -146,7 +143,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  font-family: 'Roboto', sans-serif;
+  font-family: Roboto, sans-serif;
   font-weight: 400;
   font-size: 16px;
   letter-spacing: 0.02em;

@@ -153,14 +153,6 @@ export const Select = ({
     ? Array.isArray(value) && value.length > 0
     : value !== undefined && value !== null && value !== '' && value !== 'none'
 
-  const handleClear = () => {
-    onChange?.('')
-    setSearchQuery('')
-    if (inputRef.current) {
-      inputRef.current.focus()
-    }
-  }
-
   return (
     <div className={`${styles.wrapper} ${className}`} ref={wrapperRef}>
       <div

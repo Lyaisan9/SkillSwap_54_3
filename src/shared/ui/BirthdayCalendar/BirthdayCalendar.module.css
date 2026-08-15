@@ -15,20 +15,18 @@
   border-radius: var(--radius-lg);
   background: var(--color-bg-secondary);
   cursor: pointer;
-  /* width: 100%; */
   box-sizing: border-box;
   transition: border-color 0.2s;
   margin-bottom: 5px;
-  width:208px;
+  width: 208px;
 }
 
 .inputWrapper.opened {
   border-color: var(--color-text-secondary);
- 
 }
 
 .inputText {
-  font-family: 'Roboto', sans-serif;
+  font-family: Roboto, sans-serif;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: 0.02em;
@@ -60,20 +58,20 @@
   flex-shrink: 0;
 }
 
-/*  КАЛЕНДАРЬ (МОДАЛКА) - СЕТКА И ДНИ */
+/* Календарь (модалка) - сетка и дни */
 
 .calendarModal :global(.react-datepicker) {
   border: 1px solid var(--color-border);
   border-radius: 12px;
   border-bottom: none;
-  border-bottom-left-radius: 0px ;
-  border-bottom-right-radius: 0px ; 
-  background: var(--color-bg-secondary); 
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: var(--color-bg-secondary);
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 280px;
-  padding: 16px 32px 16px 32px ;
+  padding: 16px 32px;
   box-sizing: border-box;
 }
 
@@ -89,7 +87,6 @@
   width: 100%;
 }
 
-/* Дни недели */
 .calendarModal :global(.react-datepicker__day-names) {
   display: flex;
   justify-content: space-between;
@@ -126,14 +123,14 @@
   line-height: 32px;
   margin: 0;
   font-size: 14px;
-  color:var(--color-text);
-  border-radius: 50% ;
+  color: var(--color-text);
+  border-radius: 50%;
   text-align: center;
 }
 
 .calendarModal :global(.react-datepicker__day:hover) {
   background-color: var(--color-disabled);
-  border-radius: 50%
+  border-radius: 50%;
 }
 
 .calendarModal :global(.react-datepicker__day--outside-month) {
@@ -146,7 +143,7 @@
   color: var(--color-text);
 }
 
-/* КАСТОМНЫЙ ХЕДЕР (МЕСЯЦ И ГОД) */
+/* Кастомный хедер (месяц и год) */
 
 .customHeader {
   display: flex;
@@ -156,53 +153,49 @@
   width: 100%;
 }
 
-/* Обертка для одного селекта (месяц или год) */
 .customHeader .selectWrapper {
   position: relative;
   display: flex;
   align-items: center;
   cursor: pointer;
-  gap: 6px; 
+  gap: 6px;
 }
 
 .customHeader select {
-  padding-right: 24px; 
+  padding-right: 24px;
   padding-left: 0;
   box-sizing: border-box;
-  font-family:'Roboto', sans-serif;
+  font-family: Roboto, sans-serif;
   font-size: 16px;
   font-weight: 400;
   color: var(--color-text);
   background: transparent;
-  border: none ;
+  border: none;
   outline: none;
   cursor: pointer;
   appearance: none;
-  text-align: center;      
+  text-align: center;
 }
 
-/* Стрелка */
 .arrow {
   position: absolute;
   right: 0;
   top: 50%;
-  transform: translateY(-50%) rotate(45deg); 
+  transform: translateY(-50%) rotate(45deg);
   width: 10px;
   height: 10px;
   border-right: 2px solid var(--color-text);
   border-bottom: 2px solid var(--color-text);
   transition: transform 0.2s ease;
-  pointer-events: none; 
+  pointer-events: none;
 }
 
-/* Когда селект в фокусе - стрелка поворачивается вверх */
 .customHeader .selectWrapper:focus-within .arrow {
   transform: translateY(-50%) rotate(-135deg);
 }
 
-/* Стили для выпадающих списков */
 .customHeader select option {
-  background: var(--color-bg-secondary); 
+  background: var(--color-bg-secondary);
   color: var(--color-text);
   font-size: 16px;
   font-weight: 400;
@@ -210,42 +203,42 @@
 }
 
 .customHeader select option:hover {
-  background:  var(--color-primary);
-  color: var(--color-bg-secondary); ;
+  background: var(--color-primary);
+  color: var(--color-bg-secondary);
 }
 
-/* Скроллбар для списка */
 .customHeader select::-webkit-scrollbar {
   width: 4px;
 }
+
 .customHeader select::-webkit-scrollbar-thumb {
   background: var(--color-primary);
   border-radius: var(--radius-sm);
 }
+
 .customHeader select::-webkit-scrollbar-track {
-  background: var(--color-bg-secondary); ;
+  background: var(--color-bg-secondary);
 }
 
-/* КНОПКИ (ФУТЕР)  */
+/* Кнопки (футер) */
 
 .footer {
   display: flex;
-  justify-content: center;  
-  gap: 8px; 
-  border: 1px solid var(--color-text-secondary);             
-  /* width: 100%; */
-  border-radius: var( --radius-lg);
-  background: var(--color-bg-secondary); 
-  padding: 0px 16px 16px;
-  border-top-left-radius: 0px ;
-  border-top-right-radius: 0px ; 
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+  padding: 0 16px 16px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
   width: 280px;
   border-top: none;
 }
 
 .calendarModal {
-  position: absolute;          
-  top: calc(100% + 5px);       
-  left: 0;                    
-  z-index: 1000;               
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 1000;
 }
