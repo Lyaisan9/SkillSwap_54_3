@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import DatePicker from 'react-datepicker'
 import { ru } from 'date-fns/locale'
 import 'react-datepicker/dist/react-datepicker.css'
