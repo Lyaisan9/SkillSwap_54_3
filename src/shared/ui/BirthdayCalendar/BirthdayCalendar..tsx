@@ -4,6 +4,7 @@ import { ru } from 'date-fns/locale'
 import 'react-datepicker/dist/react-datepicker.css'
 import styles from './BirthdayCalendar.module.css'
 import calendarIcon from './calendar.svg'
+import { Button } from '@/shared/ui/Button/Button';
 
 interface BirthdayCalendarProps {
   value: Date | null
@@ -145,12 +146,12 @@ export const BirthdayCalendar = ({
           />
 
           <div className={styles.footer}>
-            <button type="button" className={styles.btnCancel} onClick={handleCancel}>
+            <Button variant="secondary" onClick={handleCancel}>
               Отменить
-            </button>
-            <button type="button" className={styles.btnConfirm} onClick={handleConfirm}>
+            </Button>
+            <Button variant="primary" onClick={handleConfirm}>
               Выбрать
-            </button>
+            </Button>
           </div>
         </div>
       )}

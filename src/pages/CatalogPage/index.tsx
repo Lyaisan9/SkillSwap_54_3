@@ -1,12 +1,6 @@
-// // TODO: реализовать страницу CatalogPage
-// export default function CatalogPage() {
-//   return (
-//     <main>
-//       <h1>CatalogPage</h1>
-//       <p>Страница в разработке</p>
-//     </main>
-//   )
-// }
+
+import { Spinner } from '../../shared/ui/Spinner';
+
 import { Checkbox } from '@/shared/ui/Checkbox/Checkbox'
 import { Radio } from '@/shared/ui/Radio/Radio'
 import { Toggle } from '@/shared/ui/Toggle/Toggle'
@@ -16,6 +10,7 @@ import { Select, Option } from '@/shared/ui/Select/Select'
 import { BirthdayCalendar } from '@/shared/ui/BirthdayCalendar/BirthdayCalendar.'
 import 'react-datepicker/dist/react-datepicker.css' // Важно! Стили библиотеки
 import '@/app/styles/global.css' // Твои глобальные стили
+
 
 export default function CatalogPage() {
   const [birthDate, setBirthDate] = useState<Date | null>(null)
@@ -77,6 +72,7 @@ export default function CatalogPage() {
   }
   const [selectedTheme, setSelectedTheme] = useState<string>('light')
   return (
+    <main>
     <div>
       <h1>UI Kit Demo</h1>
 
@@ -206,5 +202,4 @@ export default function CatalogPage() {
         </div>
       </div>
     </div>
-  )
-}
+    </main>)}
