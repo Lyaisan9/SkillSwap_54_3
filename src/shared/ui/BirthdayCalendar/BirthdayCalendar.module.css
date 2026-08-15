@@ -1,0 +1,244 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.inputWrapper {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 48px;
+  gap: 4px;
+  padding: 0 16px;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+  margin-bottom: 5px;
+  width: 208px;
+}
+
+.inputWrapper.opened {
+  border-color: var(--color-text-secondary);
+}
+
+.inputText {
+  font-family: Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.02em;
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  color: var(--color-text);
+  caret-color: var(--color-primary);
+}
+
+.inputText:not(:placeholder-shown) {
+  caret-color: transparent;
+}
+
+.inputText::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.inputWrapper.opened .inputText::placeholder {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  color: var(--color-text);
+  flex-shrink: 0;
+}
+
+/* Календарь (модалка) - сетка и дни */
+
+.calendarModal :global(.react-datepicker) {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  border-bottom: none;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: var(--color-bg-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 280px;
+  padding: 16px 32px;
+  box-sizing: border-box;
+}
+
+.calendarModal :global(.react-datepicker__header) {
+  background-color: transparent;
+  border-bottom: none;
+  padding: 0;
+  width: 100%;
+}
+
+.calendarModal :global(.react-datepicker__month-container) {
+  float: none;
+  width: 100%;
+}
+
+.calendarModal :global(.react-datepicker__day-names) {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  width: 216px;
+  height: 32px;
+}
+
+.calendarModal :global(.react-datepicker__day-name) {
+  color: var(--color-primary);
+  font-weight: 400;
+  font-size: 14px;
+  width: 32px;
+  line-height: 32px;
+  margin: 0;
+  text-align: center;
+}
+
+.calendarModal :global(.react-datepicker__month) {
+  margin: 0;
+}
+
+.calendarModal :global(.react-datepicker__week) {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  width: 216px;
+  height: 32px;
+}
+
+.calendarModal :global(.react-datepicker__day) {
+  width: 32px;
+  line-height: 32px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text);
+  border-radius: 50%;
+  text-align: center;
+}
+
+.calendarModal :global(.react-datepicker__day:hover) {
+  background-color: var(--color-disabled);
+  border-radius: 50%;
+}
+
+.calendarModal :global(.react-datepicker__day--outside-month) {
+  color: var(--color-text-disabled);
+}
+
+.calendarModal :global(.react-datepicker__day--selected),
+.calendarModal :global(.react-datepicker__day--keyboard-selected) {
+  background-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+/* Кастомный хедер (месяц и год) */
+
+.customHeader {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 12px;
+  width: 100%;
+}
+
+.customHeader .selectWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 6px;
+}
+
+.customHeader select {
+  padding-right: 24px;
+  padding-left: 0;
+  box-sizing: border-box;
+  font-family: Roboto, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  text-align: center;
+}
+
+.arrow {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--color-text);
+  border-bottom: 2px solid var(--color-text);
+  transition: transform 0.2s ease;
+  pointer-events: none;
+}
+
+.customHeader .selectWrapper:focus-within .arrow {
+  transform: translateY(-50%) rotate(-135deg);
+}
+
+.customHeader select option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 400;
+  padding: 8px 12px;
+}
+
+.customHeader select option:hover {
+  background: var(--color-primary);
+  color: var(--color-bg-secondary);
+}
+
+.customHeader select::-webkit-scrollbar {
+  width: 4px;
+}
+
+.customHeader select::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border-radius: var(--radius-sm);
+}
+
+.customHeader select::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+}
+
+/* Кнопки (футер) */
+
+.footer {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+  padding: 0 16px 16px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  width: 280px;
+  border-top: none;
+}
+
+.calendarModal {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 1000;
+}

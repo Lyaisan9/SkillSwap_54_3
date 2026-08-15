@@ -1,0 +1,166 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.trigger {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: 12px;
+  background: var(--color-bg-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  padding: 12px 20px;
+  gap: 10px;
+  font-family: Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--color-text);
+  transition: border-color 0.2s;
+  letter-spacing: 0.02em;
+  box-sizing: border-box;
+}
+
+/* Открытый триггер — убираем нижнее скругление */
+.trigger.opened {
+  border-radius: 12px ;
+  border-bottom: 1px solid var( --color-disabled) ;
+  border-left: 1px solid var(--color-text-secondary) ;
+  border-right: 1px solid var(--color-text-secondary) ;
+  border-top: 1px solid var(--color-text-secondary) ;
+  z-index: 1001; 
+  position: relative;
+}
+
+
+.placeholder {
+  color: var(--color-text-secondary) ;
+}
+
+.selectedText {
+  font-family: Roboto, sans-serif;
+  font-size: 16px;
+  color: var(--color-text);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/*  Поле поиска в триггере */
+.searchInputTrigger {
+  flex: 1;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: Roboto, sans-serif;
+  font-size: 16px;
+  color: var(--color-text);
+  letter-spacing: 0.02em;
+  padding: 0;
+  min-width: 0;
+}
+
+.searchInputTrigger::placeholder {
+  color: var(--color-text-secondary);
+}
+ 
+/* Стрелка */
+.arrow {
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--color-text);
+  border-bottom: 2px solid var(--color-text);
+  border-bottom-right-radius: 2px;
+  transform: rotate(45deg);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.arrow.opened {
+  transform: rotate(-135deg);
+}
+
+/* Дропдаун - выпадающий список */
+.dropdown {
+  position: absolute;
+  top: calc(100% - 16px) ;
+  left: 0;
+  width: 100%;
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-text-secondary) ;
+  border-radius: 0 0 12px 12px; 
+  padding: 16px 0 8px ; 
+  z-index: 1000 ; 
+  box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+}
+
+/* Список опций */
+.optionsList {
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overscroll-behavior: contain;
+}
+
+.optionsList::-webkit-scrollbar {
+  width: 4px;
+}
+
+.optionsList::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+}
+
+.optionsList::-webkit-scrollbar-thumb {
+  background: var(--color-bg-secondary);
+  border-radius: 4px;
+}
+
+.optionsList::-webkit-scrollbar-thumb:hover {
+  background: var(--color-disabled);
+}
+
+/* опции */
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 20px  ;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+}
+
+.option:hover {
+  background: var(--color-disabled);
+}
+
+  .optionSelected {
+  color: var(--color-success);        
+}
+
+.noResults {
+  padding: 12px;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
