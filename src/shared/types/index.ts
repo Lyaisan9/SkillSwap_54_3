@@ -17,6 +17,8 @@ export interface Skill {
 export interface User {
   id: string
   name: string
+  city: string
+  gender: string
   email: string
   avatarUrl: string | null
   createdAt: string
