@@ -1,24 +1,47 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { generatePath } from 'react-router-dom'
+
 import { fetchUsers } from '@/api/users'
 import { fetchSkills } from '@/api/skills'
 import { fetchCategories, type Category } from '@/api/categories'
+
 import { UserCard } from '@/entities/user'
 import {
   mapTeachSkillsToCard,
   mapWantsToLearnToCard,
 } from '@/entities/user/lib/mapSkillsToCard'
+
 import { calculateAge } from '@/shared/lib/helpers'
 import { ROUTES } from '@/shared/lib/constants'
-import { Spinner } from '@/shared/ui/Spinner'
-import type { CatalogSkill, CatalogUser } from '@/pages/CatalogPage/lib/filterUsers'
+import { Button } from '@/shared/ui/Button'
+
+import type { HomeUser, HomeSkill } from '../lib/types'
+
 import styles from './PopularSection.module.css'
 
-const USERS_LIMIT = 3
+function ArrowRight() {
+  return (
+    <svg
+      width="8"
+      height="16"
+      viewBox="0 0 8 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M1 1L7 8L1 15"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
 
 export function PopularSection() {
-  const [users, setUsers] = useState<CatalogUser[]>([])
-  const [skillsById, setSkillsById] = useState<Record<string, CatalogSkill>>({})
+  const [users, setUsers] = useState<HomeUser[]>([])
+  const [skillsById, setSkillsById] = useState<Record<string, HomeSkill>>({})
   const [categories, setCategories] = useState<Category[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
@@ -35,16 +58,20 @@ export function PopularSection() {
 
         if (cancelled) return
 
-        const catalogUsers = rawUsers as unknown as CatalogUser[]
-        const skills = rawSkills as unknown as CatalogSkill[]
+        setUsers(rawUsers as unknown as HomeUser[])
 
-        setUsers(catalogUsers)
+        const skills = rawSkills as unknown as HomeSkill[]
+
         setSkillsById(
           Object.fromEntries(skills.map((skill) => [skill.id, skill])),
         )
+
         setCategories(rawCategories)
       } catch (error) {
-        console.error('Не удалось загрузить секцию «Популярное»:', error)
+        console.error(
+          'Не удалось загрузить данные секции «Популярное»:',
+          error,
+        )
       } finally {
         if (!cancelled) {
           setIsLoading(false)
@@ -59,30 +86,9 @@ export function PopularSection() {
     }
   }, [])
 
-  const popularUsers = useMemo(() => {
-    /*
-     * В users.json нет отдельного поля popularity.
-     * Поэтому пока используем первые записи моковых данных
-     * как демонстрацию популярных пользователей.
-     */
-    return users.slice(0, USERS_LIMIT)
-  }, [users])
+  const popularUsers = users.slice(0, 3)
 
-  if (isLoading) {
-    return (
-      <section className={styles.section}>
-        <div className={styles.header}>
-          <h2 className={styles.title}>Популярное</h2>
-        </div>
-
-        <div className={styles.loading}>
-          <Spinner />
-        </div>
-      </section>
-    )
-  }
-
-  if (popularUsers.length === 0) {
+  if (isLoading || popularUsers.length === 0) {
     return null
   }
 
@@ -91,9 +97,13 @@ export function PopularSection() {
       <div className={styles.header}>
         <h2 className={styles.title}>Популярное</h2>
 
-        <a href={ROUTES.HOME} className={styles.showAll}>
+        <Button
+          variant="tertiary"
+          iconRight={<ArrowRight />}
+          className={styles.viewAllButton}
+        >
           Смотреть все
-        </a>
+        </Button>
       </div>
 
       <div className={styles.grid}>

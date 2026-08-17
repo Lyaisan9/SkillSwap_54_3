@@ -1,24 +1,26 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { generatePath } from 'react-router-dom'
+
 import { fetchUsers } from '@/api/users'
 import { fetchSkills } from '@/api/skills'
 import { fetchCategories, type Category } from '@/api/categories'
+
 import { UserCard } from '@/entities/user'
 import {
   mapTeachSkillsToCard,
   mapWantsToLearnToCard,
 } from '@/entities/user/lib/mapSkillsToCard'
+
 import { calculateAge } from '@/shared/lib/helpers'
 import { ROUTES } from '@/shared/lib/constants'
-import { Spinner } from '@/shared/ui/Spinner'
-import type { CatalogSkill, CatalogUser } from '@/pages/CatalogPage/lib/filterUsers'
+
+import type { HomeUser, HomeSkill } from '../lib/types'
+
 import styles from './RecommendedSection.module.css'
 
-const USERS_LIMIT = 9
-
 export function RecommendedSection() {
-  const [users, setUsers] = useState<CatalogUser[]>([])
-  const [skillsById, setSkillsById] = useState<Record<string, CatalogSkill>>({})
+  const [users, setUsers] = useState<HomeUser[]>([])
+  const [skillsById, setSkillsById] = useState<Record<string, HomeSkill>>({})
   const [categories, setCategories] = useState<Category[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
@@ -35,16 +37,20 @@ export function RecommendedSection() {
 
         if (cancelled) return
 
-        const catalogUsers = rawUsers as unknown as CatalogUser[]
-        const skills = rawSkills as unknown as CatalogSkill[]
+        setUsers(rawUsers as unknown as HomeUser[])
 
-        setUsers(catalogUsers)
+        const skills = rawSkills as unknown as HomeSkill[]
+
         setSkillsById(
           Object.fromEntries(skills.map((skill) => [skill.id, skill])),
         )
+
         setCategories(rawCategories)
       } catch (error) {
-        console.error('Не удалось загрузить секцию «Рекомендуемое»:', error)
+        console.error(
+          'Не удалось загрузить данные секции «Рекомендуемое»:',
+          error,
+        )
       } finally {
         if (!cancelled) {
           setIsLoading(false)
@@ -59,32 +65,9 @@ export function RecommendedSection() {
     }
   }, [])
 
-  const recommendedUsers = useMemo(() => {
-    /*
-     * В текущих моках нет авторизованного пользователя
-     * и отдельного поля для рекомендаций.
-     *
-     * Поэтому секция пока использует первые записи как
-     * демонстрационный набор рекомендаций.
-     */
-    return users.slice(0, USERS_LIMIT)
-  }, [users])
+  const recommendedUsers = users.slice(0, 9)
 
-  if (isLoading) {
-    return (
-      <section className={styles.section}>
-        <div className={styles.header}>
-          <h2 className={styles.title}>Рекомендуемое</h2>
-        </div>
-
-        <div className={styles.loading}>
-          <Spinner />
-        </div>
-      </section>
-    )
-  }
-
-  if (recommendedUsers.length === 0) {
+  if (isLoading || recommendedUsers.length === 0) {
     return null
   }
 
