@@ -1,0 +1,37 @@
+.illustratedCard {
+  width: 556px;
+  height: 692px;
+  padding-top: 126px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.image {
+  width: 300px;
+  height: 300px;
+  object-fit: contain;
+}
+
+.content {
+  width: 436px;
+  margin-top: 52px;
+  text-align: center;
+}
+
+.title {
+  font-family: Jost, sans-serif;
+  font-size: var(--font-size-2xl);
+  font-weight: 500;
+  line-height: 28px;
+  color: var(--color-text);
+  margin-bottom: 12px;
+}
+
+.description {
+  font-family: Roboto, sans-serif;
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-text);
+}
