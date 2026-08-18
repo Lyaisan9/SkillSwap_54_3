@@ -7,14 +7,14 @@ import { useState } from 'react'
 import { Input } from '@/shared/ui/Input'
 import { Button } from '@/shared/ui/Button'
 import { Logo } from '@/shared/ui/Logo'
+import { ROUTES } from '@/shared/lib/constants'
+import { Card } from '@/shared/ui/Card'
+import { IllustratedCard } from '@/shared/ui/IllustratedCard'
 import { PasswordToggle } from '@/shared/ui/PasswordToggle'
 import CrossBlack from '@/assets/Icons/crossBlack.svg'
 import GoogleIcon from '@/assets/Icons/Google.svg'
 import AppleIcon from '@/assets/Icons/Apple.svg'
 import LightBulb from '@/assets/Illustrations/light-bulb.svg'
-import { ROUTES } from '@/shared/lib/constants'
-import { Card } from '@/shared/ui/Card'
-import { IllustratedCard } from '@/shared/ui/IllustratedCard'
 
 import styles from './LoginePage.module.css'
 
@@ -43,6 +43,7 @@ export default function LoginPage() {
 
   const [showPassword, setShowPassword] = useState(false)
   const [generalError, setGeneralError] = useState('')
+  
   const destination = (location.state as LoginLocationState | null)?.from ?? ROUTES.HOME
 
   const {
@@ -61,6 +62,7 @@ export default function LoginPage() {
       setGeneralError('')
       // Пример запроса в Redux / API:
       // await dispatch(loginUser(data)).unwrap()
+      // после входа редирект на ту страницу откуда пришли
       navigate(destination, { replace: true })
     } catch {
       setGeneralError(LOGIN_FORM_ERROR_MESSAGE)
@@ -141,7 +143,7 @@ export default function LoginPage() {
                     label="Пароль"
                     placeholder="Введите пароль"
                     type={showPassword ? 'text' : 'password'}
-                    error={errors.password || generalError ? generalError || ' ' : undefined}
+                    error={errors.password ? ' ' : undefined}
                     iconRight={
                       <PasswordToggle
                         visible={showPassword}
@@ -152,6 +154,9 @@ export default function LoginPage() {
                 )}
               />
             </div>
+            {generalError && (
+              <div className={styles.errorMessage}>{generalError}</div>
+          )}
 
             <Button
               type="submit"
