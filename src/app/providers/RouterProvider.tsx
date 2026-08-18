@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { ROUTES } from '@/shared/lib/constants'
-import { Header } from '@/widgets/Header'
 
 // Lazy-загрузка страниц — каждая страница грузится только при переходе на неё
 const CatalogPage = lazy(() => import('@/pages/CatalogPage'))
@@ -18,8 +17,6 @@ const Step3 = lazy(() => import('@/pages/RegistrationPage/Step3'))
 export function AppRouter() {
   return (
     <BrowserRouter>
-      <Header />
-
       <Suspense fallback={<div>Загрузка...</div>}>
         <Routes>
           <Route path={ROUTES.HOME} element={<CatalogPage />} />
