@@ -5,7 +5,10 @@ export const ROUTES = {
   FAVORITES: '/favorites',
   CREATE: '/create',
   LOGIN: '/login',
-  REGISTER: '/register',
+ 
+  REGISTER_STEP_1: '/register/step1',
+  REGISTER_STEP_2: '/register/step2',
+  REGISTER_STEP_3: '/register/step3',
 } as const
 
 export const SKILL_CATEGORIES = [
@@ -25,6 +28,7 @@ export const LOCAL_STORAGE_KEYS = {
   FAVORITES: 'skillswap_favorites',
   REQUESTS: 'skillswap_requests',
   THEME: 'skillswap_theme',
+  REGISTRATION_DATA: 'skillswap_registration_data',
 } as const
 
 export const MOCK_CITIES = [

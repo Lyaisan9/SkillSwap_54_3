@@ -208,7 +208,7 @@ export function Header() {
                 Войти
               </Link>
 
-              <Link to={ROUTES.REGISTER} className={styles.registerButton}>
+              <Link to={ROUTES.REGISTER_STEP_1} className={styles.registerButton}>
                 Зарегистрироваться
               </Link>
             </div>

@@ -1,12 +1,13 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useId } from 'react'
 import DatePicker from 'react-datepicker'
 import { ru } from 'date-fns/locale'
 import 'react-datepicker/dist/react-datepicker.css'
 import styles from './BirthdayCalendar.module.css'
 import calendarIcon from './calendar.svg'
-import { Button } from '@/shared/ui/Button/Button';
+import { Button } from '@/shared/ui/Button/Button'
 
 interface BirthdayCalendarProps {
+  label?: string
   value: Date | null
   onChange: (date: Date | null) => void
   placeholder?: string
@@ -28,12 +29,14 @@ const monthsRu = [
 ]
 
 const currentYear = new Date().getFullYear()
-const yearsRange = Array.from({ length: 30 }, (_, i) => currentYear - i)
+const yearsRange = Array.from({ length: 100 }, (_, i) => currentYear - i)
 export const BirthdayCalendar = ({
+  label,
   value,
   onChange,
   placeholder = 'дд.мм.гггг',
 }: BirthdayCalendarProps) => {
+  const id = useId()
   const [isOpen, setIsOpen] = useState(false)
   const [tempDate, setTempDate] = useState<Date | null>(value)
 
@@ -80,7 +83,13 @@ export const BirthdayCalendar = ({
 
   return (
     <div className={styles.wrapper} ref={wrapperRef}>
+      {label && (
+        <label htmlFor={id} className={styles.label}>
+          {label}
+        </label>
+      )}
       <div
+        id={id}
         className={`${styles.inputWrapper} ${isOpen ? styles.opened : ''}`}
         onClick={() => setIsOpen(!isOpen)}
       >
