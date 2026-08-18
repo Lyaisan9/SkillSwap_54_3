@@ -1,6 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useReg } from '@/app/providers/RegistrationProvider'
 import { ROUTES } from '@/shared/lib/constants'
 import { Logo } from '@/shared/ui/Logo'
 import styles from './RegistrationCommon.module.css'
