@@ -39,7 +39,13 @@ function ArrowRight() {
   )
 }
 
-export function NewSection() {
+interface NewSectionProps {
+  title?: string
+}
+
+export function NewSection({
+  title = 'Новое',
+}: NewSectionProps) {
   const [users, setUsers] = useState<HomeUser[]>([])
   const [skillsById, setSkillsById] = useState<Record<string, HomeSkill>>({})
   const [categories, setCategories] = useState<Category[]>([])
@@ -92,7 +98,7 @@ export function NewSection() {
   return (
     <section className={styles.section}>
       <div className={styles.header}>
-        <h2 className={styles.title}>Новое</h2>
+        <h2 className={styles.title}>{title}</h2>
 
         <Button
           variant="tertiary"

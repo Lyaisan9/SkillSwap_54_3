@@ -45,6 +45,7 @@
 
 .navLink:hover,
 .skillsLink:hover {
+  color: var(--color-text-link);
   opacity: 0.7;
 }
 

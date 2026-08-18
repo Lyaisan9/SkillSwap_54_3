@@ -54,6 +54,10 @@
   cursor: pointer;
 }
 
+.link:hover {
+  color: var(--color-text-link);
+}
+
 .copyright {
   margin: 32px 0 0;
   font-family: Roboto, sans-serif;

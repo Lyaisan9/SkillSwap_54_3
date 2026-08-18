@@ -3,6 +3,10 @@
   display: flex;
   flex-direction: column;
   gap: 40px;
+  padding: var(--space-lg);
+  background-color: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+  box-sizing: border-box;
 }
 
 .header {
@@ -140,12 +144,12 @@
   font-size: var(--font-size-base);
   font-weight: 400;
   line-height: var(--space-lg);
-  color: var(--color-primary);
+  color: var(--color-text-link);
   cursor: pointer;
 }
 
 .link:hover {
-  color: var(--color-primary-pressed);
+  color: var(--color-primary-hover);
 }
 
 .linkArrow {

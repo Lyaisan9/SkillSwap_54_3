@@ -39,7 +39,13 @@ function ArrowRight() {
   )
 }
 
-export function PopularSection() {
+interface PopularSectionProps {
+  title?: string
+}
+
+export function PopularSection({
+  title = 'Популярное',
+}: PopularSectionProps) {
   const [users, setUsers] = useState<HomeUser[]>([])
   const [skillsById, setSkillsById] = useState<Record<string, HomeSkill>>({})
   const [categories, setCategories] = useState<Category[]>([])
@@ -95,7 +101,7 @@ export function PopularSection() {
   return (
     <section className={styles.section}>
       <div className={styles.header}>
-        <h2 className={styles.title}>Популярное</h2>
+        <h2 className={styles.title}>{title}</h2>
 
         <Button
           variant="tertiary"
