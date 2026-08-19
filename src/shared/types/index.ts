@@ -19,9 +19,11 @@ export interface User {
   name: string
   city: string
   gender: string
-  email: string
-  avatarUrl: string | null
-  createdAt: string
+  dateOfBirth: string
+  photo: string
+  about: string
+  skills: string[]
+  wantsToLearn: string[]
 }
 
 // ─── Request ─────────────────────────────────────────────
