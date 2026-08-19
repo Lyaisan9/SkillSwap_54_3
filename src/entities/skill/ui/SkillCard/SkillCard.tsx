@@ -83,22 +83,22 @@ export const SkillCard: React.FC<SkillCardProps> = ({
           <div className={styles.mainImageWrap}>
             {gallery.length > 1 && (
               <div className={styles.navigation}>
-                <button
+                <Button
+                  variant="tertiary"
                   className={styles.arrow}
                   onClick={showPrev}
                   disabled={activeIndex === 0}
-                  type="button"
                 >
                   <NavigationIcon className={styles.arrowIcon}/>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="tertiary"
                   className={styles.arrow}
                   onClick={showNext}
-                  disabled={activeIndex === gallery.length -1}
-                  type="button"
+                  disabled={activeIndex === gallery.length - 1}
                 >
                   <NavigationIcon className={`${styles.arrowIcon} ${styles.arrowIconRight}`}/>
-                </button>
+                </Button>
               </div>
             )}
             {gallery.length > 0 && (
