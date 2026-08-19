@@ -1,0 +1,298 @@
+.regPage {
+  min-height: 100vh;
+  padding: 40px 36px;
+  background: var(--background-main);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.closeButton {
+  min-width: 147px;
+  height: 48px;
+  padding: var(--space-sm) var(--space-xl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  border-radius: var(--radius-lg);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+
+.title {
+  margin-top: -1px;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: 500;
+  line-height: 32px;
+}
+
+.stepIndicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.progressBar {
+  display: flex;
+  gap: 16px;
+}
+
+.progressLine {
+  width: 60px; 
+  height: 4px;
+  border-radius: 8px;
+  background: var( --color-disabled);
+}
+
+.progressLine.active {
+  background: var( --color-primary);
+}
+
+/* Обертка для контейнера, чтобы он стоял ровно по центру */
+.containerWrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: 32px;
+  padding-bottom: 40px;
+  box-sizing: border-box;
+}
+
+/* Общий контейнер для двух колонок */
+.container {
+  max-width: 1136px;
+  width: 100%;
+  display: flex;
+  gap: 24px;
+  border-radius: 12px;
+  min-height: 692px;
+}
+
+/* Левая колонка (форма) */
+.formColumn {
+    width: 556px; 
+  flex-shrink: 0;
+  background: var(--color-bg-secondary);
+  border-radius: 12px;
+  padding: 40px 60px;
+  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  align-items:center;
+}
+
+/* Правая колонка (картинка и текст) */
+.imageColumn {
+  width: 556px;            
+  flex-shrink: 0;    
+  background: var(--color-bg-secondary) ;
+  border-radius: 12px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0; 
+  width: 436px;
+}
+
+.rowInputs {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  max-width: 436px;   
+  justify-content: center;
+}
+
+.rowInputItem {
+  flex: 1;
+}
+
+/* Кнопки внизу */
+.buttonsRow {
+ margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.actionButton {
+  width: 208px;
+  flex-shrink: 0;
+}
+
+/* Правая колонка: контент */
+.imageIcon {
+  font-size: 80px;
+  margin-bottom: 20px;
+}
+
+.imageTitle {
+  color: var(--color-text);
+  font-family: Jost, sans-serif;
+  font-weight: 500;
+  font-size: 24px;
+  margin-top: 40px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.imageText {
+  color: var(--color-text);
+  font-family: Roboto, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: center;
+}
+
+.label {
+  color: var(--color-text);
+  font-family: Roboto, sans-serif;
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: 24px;
+}
+
+/* Аватарка */
+.avatarWrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+  cursor: pointer;  
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatarLabel {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;     
+}
+
+/* Пунктирная зона загрузки */
+.uploadArea {
+  width: 100%;        
+  padding: 30px;
+  border-radius: 12px;
+  border: 1px dashed var(--color-border);
+  background-color: var(--color-bg-secondary);
+  cursor: pointer;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.uploadText {
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.uploadHighlight {
+  color: var(--color-text-link);
+  font-family: Roboto, sans-serif;
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: 24px;
+  text-align: center;
+}
+
+.uploadAction {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* Превью */
+.previewsContainer {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Обертка одной картинки */
+.previewWrapper {
+  position: relative; 
+  width: 60px;
+  height: 60px;
+}
+
+/* Сама картинка */
+.previewImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* Кнопка удаления (Крестик) */
+.deleteBtn {
+  position: absolute;
+  top: 4px;      
+  right: 4px;       
+  width: 20px;
+  height: 20px;
+  background: var(--color-text); 
+  color: var(--color-bg-secondary);
+  border: none;
+  border-radius: 50%;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;                
+}
+
+/* При наведении мыши на обёртку с картинкой — крестик становится видимым */
+.previewWrapper:hover .deleteBtn {
+  opacity: 1;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+/* Класс для обертки чекбоксов внутри Select (отступ) */
+.checkboxOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 20px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
