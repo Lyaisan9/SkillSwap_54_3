@@ -1,4 +1,3 @@
-import { useDispatch } from 'react-redux'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
@@ -37,7 +36,6 @@ const LOGIN_FORM_ERROR_MESSAGE =
   'Email или пароль введён неверно. Пожалуйста проверьте правильность введённых данных'
 
 export default function LoginPage() {
-  const dispatch = useDispatch()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -57,7 +55,7 @@ export default function LoginPage() {
   })
 
   // Обработка успешной отправки формы
-  const onSubmit = async (data: LoginFormData) => {
+  const onSubmit = async () => {
     try {
       setGeneralError('')
       // Пример запроса в Redux / API:
@@ -167,7 +165,7 @@ export default function LoginPage() {
               {isSubmitting ? 'Вход...' : 'Войти'}
             </Button>
 
-            <Link className={styles.registerLink} to={ROUTES.REGISTER} state={location.state}>
+            <Link className={styles.registerLink} to={ROUTES.REGISTER_STEP_1} state={location.state}>
               Зарегистрироваться
             </Link>
           </form>
