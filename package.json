@@ -12,11 +12,13 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "db:seed": "node --env-file=.env.local supabase/seed.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
     "@reduxjs/toolkit": "^2.3.0",
+    "@supabase/supabase-js": "^2.112.3",
     "axios": "^1.7.9",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
