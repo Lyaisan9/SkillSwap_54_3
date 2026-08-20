@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, ReactNode } from 'react'
+import { useState, useRef, useEffect, ReactNode, useId } from 'react'
 import styles from './Select.module.css'
 
 export type Option = {
@@ -8,7 +8,7 @@ export type Option = {
 
 type SelectProps = {
   // Входные параметры компонента Select
-
+  label?: string
   options?: Option[] // Массив опций для выбора
   value?: string | string[] // для одиночного выбора: string, для множественного: string[]
   onChange?: (value: string | string[]) => void // обработчик выбора
@@ -23,6 +23,7 @@ type SelectProps = {
 }
 
 export const Select = ({
+  label,
   options = [],
   value,
   onChange,
@@ -35,6 +36,7 @@ export const Select = ({
   maxSelections,
   maxDisplayItems,
 }: SelectProps) => {
+  const id = useId()
   const [isOpen, setIsOpen] = useState(false) //  Открыт ли  выпадающий список?
   const [searchQuery, setSearchQuery] = useState('') // Текст поискового запроса
   const wrapperRef = useRef<HTMLDivElement>(null) //  Обёртка для отслеживания кликов вне компонента
@@ -130,6 +132,7 @@ export const Select = ({
   // Для множественного выбора смотрим, есть ли value в массиве
   // Для одиночного  сравниваем value с текущим значением
   const isSelected = (optionValue: string) => {
+    if (optionValue === '' || optionValue === 'none') return false
     if (multiple) {
       return (value as string[])?.includes(optionValue) || false
     }
@@ -155,11 +158,18 @@ export const Select = ({
 
   return (
     <div className={`${styles.wrapper} ${className}`} ref={wrapperRef}>
+      {label && (
+        <label htmlFor={id} className={styles.label}>
+          {label}
+        </label>
+      )}
+
       <div
+        id={id}
         className={`${styles.trigger} ${isOpen ? styles.opened : ''} ${disabled ? styles.disabled : ''}`}
         onClick={() => !disabled && setIsOpen(!isOpen)}
       >
-       { /* Если включён поиск — рендерим поле ввода */}
+        {/* Если включён поиск — рендерим поле ввода */}
         {searchable ? (
           <input
             ref={inputRef}
@@ -180,7 +190,7 @@ export const Select = ({
             {!multiple && selected && !Array.isArray(selected)
               ? selected.label
               : multiple && Array.isArray(value) && value.length > 0
-                ? `Выбрано ${value.length}`
+                ? `Выбрано: ${value.length}`
                 : placeholder}
           </span>
         )}
@@ -191,17 +201,17 @@ export const Select = ({
       {isOpen && (
         <div className={styles.dropdown}>
           <div className={styles.optionsList}>
-               {/* Если есть children — рендерим их (кастомные опции) */}
+            {/* Если есть children — рендерим их (кастомные опции) */}
             {children ? (
               children
-            ) : limitedOptions.length > 0 ? (  /* Иначе рендерим опции из options */
+            ) : limitedOptions.length > 0 /* Иначе рендерим опции из options */ ? (
               limitedOptions.map((opt) => (
                 <div
                   key={opt.value}
                   className={`${styles.option} ${isSelected(opt.value) ? styles.optionSelected : ''}`}
                   onClick={() => handleSelect(opt.value)}
                 >
-                     {/* Чекбокс для множественного выбора */}
+                  {/* Чекбокс для множественного выбора */}
                   {multiple && (
                     <input
                       type="checkbox"
@@ -214,7 +224,7 @@ export const Select = ({
                 </div>
               ))
             ) : (
-                /* Сообщение, если нет опций */
+              /* Сообщение, если нет опций */
               <div className={styles.noResults}>
                 {searchQuery ? 'Ничего не найдено' : 'Нет опций'}
               </div>

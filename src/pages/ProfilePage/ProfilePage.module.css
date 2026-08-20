@@ -1,0 +1,250 @@
+.page {
+  min-height: calc(100vh - 100px);
+  background: var(--color-bg);
+}
+
+.container {
+  width: calc(100% - 68px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 308px 1fr;
+  gap: 22px;
+  padding: var(--space-2xl) 0 56px;
+}
+
+.sidebar {
+  padding: var(--space-lg);
+  background: var(--color-bg-secondary);
+  border-radius: var(--space-md);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.menuItem {
+  width: 100%;
+  min-height: var(--space-2xl);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px var(--space-md);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-base);
+  line-height: var(--space-lg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem svg {
+  flex: 0 0 auto;
+}
+
+.menuItem:hover {
+  background: var(--color-surface, #f1f3ee);
+}
+
+.menuItem.active {
+  background: #dceac3;
+}
+
+.profileCard {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 56px;
+  padding: 40px;
+  box-sizing: border-box;
+  background: var(--color-bg-secondary);
+  border-radius: var(--space-md);
+}
+
+.form {
+  width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--radius-xl);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.field label {
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: var(--radius-xl);
+}
+
+.inputWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.inputWrapper input,
+.inputWrapper textarea,
+.inputWrapper select {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #858f79;
+  border-radius: 10px;
+  background: var(--color-bg, var(--color-bg-secondary));
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-base);
+  line-height: var(--space-lg);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.inputWrapper input,
+.inputWrapper select {
+  height: var(--space-2xl);
+  padding: 0 50px 0 var(--space-md);
+}
+
+.inputWrapper textarea {
+  min-height: 114px;
+  padding: var(--radius-lg) 50px var(--radius-lg) var(--space-md);
+  resize: none;
+}
+
+.inputWrapper input:focus,
+.inputWrapper textarea:focus,
+.inputWrapper select:focus {
+  border-color: var(--color-text);
+}
+
+.inputWrapper input:read-only {
+  cursor: default;
+}
+
+.inputWrapper select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.inputIcon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.aboutWrapper .inputIcon {
+  top: var(--space-md);
+  transform: none;
+}
+
+.passwordLink {
+  align-self: flex-start;
+  margin: -8px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4f8b2c;
+  font: inherit;
+  font-size: var(--font-size-base);
+  line-height: var(--space-lg);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.avatarColumn {
+  display: flex;
+  justify-content: center;
+  width: 380px;
+  padding-top: 0;
+}
+
+.avatarWrapper {
+  position: relative;
+  width: 232px;
+  height: 232px;
+}
+
+.avatar,
+.avatarPlaceholder {
+  width: 232px;
+  height: 232px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.avatarPlaceholder {
+  background: #dceac3;
+  color: var(--color-text);
+  font-size: 72px;
+}
+
+.avatarEdit {
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #d9ddd3;
+  border-radius: 50%;
+  background: #dceac3;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.avatarEdit svg {
+  width: 25px;
+  height: 25px;
+}
+
+.saveButton {
+  width: 100%;
+  height: var(--space-2xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--radius-lg) var(--space-lg);
+  margin-top: var(--radius-lg);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: #e4e8df;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-base);
+  line-height: var(--space-lg);
+  cursor: default;
+}
+
+.saveButton:disabled {
+  opacity: 1;
+}
+
+.saveButtonActive {
+  background: #b5d97c;
+  color: var(--color-text);
+  cursor: pointer;
+}
