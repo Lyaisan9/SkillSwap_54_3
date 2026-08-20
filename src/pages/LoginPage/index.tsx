@@ -167,7 +167,7 @@ export default function LoginPage() {
               {isSubmitting ? 'Вход...' : 'Войти'}
             </Button>
 
-            <Link className={styles.registerLink} to={ROUTES.REGISTER} state={location.state}>
+            <Link className={styles.registerLink} to={ROUTES.REGISTER_STEP_1} state={location.state}>
               Зарегистрироваться
             </Link>
           </form>
