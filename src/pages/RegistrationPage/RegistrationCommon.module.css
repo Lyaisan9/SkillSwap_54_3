@@ -344,9 +344,12 @@
 
 .errorMessage {
   margin-top: 20px;
-  color: var(--color-error);
   font-size: var(--font-size-xs);
   line-height: 20px;
+}
+
+.messageWarning {
+  color: var(--color-error);
 }
 
 .submitButton {

@@ -1,4 +1,3 @@
-import { useDispatch } from 'react-redux'
 import { useNavigate,useLocation } from 'react-router-dom'
 import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
@@ -56,7 +55,8 @@ export default function Step1() {
   
   const navigate = useNavigate()
   const location = useLocation()
-  const { setData } = useReg()
+  
+  const { data, setData } = useReg()
 
   const [showPassword, setShowPassword] = useState(false)
 
@@ -70,7 +70,10 @@ export default function Step1() {
     } = useForm<RegStep1FormData>({
       resolver: yupResolver(RegStep1Schema),
       mode: 'onChange',
-      defaultValues: { email: '', password: '' },
+      defaultValues: { 
+        email: data.email || '', 
+        password: data.password || '' 
+      },
     })
 
     // Следим за значением пароля для динамической подсказки
@@ -188,8 +191,8 @@ export default function Step1() {
                       }
                     />
                     {showSuccessPasswordHint && (
-                      <span>
-                        Надежный пароль
+                      <span className={styles.errorMessage}>
+                        Надежный
                       </span>
                     )}
                   </div>
