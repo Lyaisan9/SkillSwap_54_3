@@ -1,0 +1,137 @@
+.profile {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 1020px;
+  min-height: 752px;
+  padding: 60px;
+  box-sizing: border-box;
+  background: var(--color-bg-secondary);
+  border-radius: 24px 24px 0 0;
+}
+
+.formColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  width: 460px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.passwordBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--radius-lg);
+}
+
+.passwordLink {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-link);
+  font-family: Roboto, sans-serif;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: var(--space-lg);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.passwordLink:hover {
+  text-decoration: underline;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg);
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.about label {
+  color: var(--color-text);
+  font-family: Roboto, sans-serif;
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: var(--space-lg);
+  letter-spacing: 0.02em;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: var(--radius-lg) var(--radius-xl);
+  box-sizing: border-box;
+  resize: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  outline: none;
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  font-family: Roboto, sans-serif;
+  font-size: var(--font-size-base);
+  line-height: var(--space-lg);
+  letter-spacing: 0.02em;
+}
+
+.textarea:focus {
+  border-color: var(--color-primary);
+}
+
+.saveButton {
+  width: 100%;
+}
+
+.photoColumn {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 244px;
+}
+
+.photoWrapper {
+  position: relative;
+  width: 244px;
+  height: 244px;
+}
+
+.photo {
+  display: block;
+  width: 244px;
+  height: 244px;
+  object-fit: cover;
+  border-radius: 100px;
+}
+
+.photoEdit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: var(--space-md);
+  box-sizing: border-box;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-bg-hover);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.photoEdit:hover {
+  opacity: 0.85;
+}
