@@ -14,6 +14,7 @@ const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 const Step1 = lazy(() => import('@/pages/RegistrationPage/Step1'))
 const Step2 = lazy(() => import('@/pages/RegistrationPage/Step2'))
 const Step3 = lazy(() => import('@/pages/RegistrationPage/Step3'))
+
 export function AppRouter() {
   return (
     <BrowserRouter>
