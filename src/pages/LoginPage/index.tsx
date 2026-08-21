@@ -26,13 +26,14 @@ interface LoginFormData {
   password: string
 }
 
+// Схема валидации Yup
 const loginSchema = yup.object({
   email: yup.string().required().email(),
   password: yup.string().required().min(8),
 })
 
 const LOGIN_FORM_ERROR_MESSAGE =
-  'Email или пароль введён неверно. Пожалуйста проверьте правильность введённых данных'
+  'Email или пароль введён неверно. Пожалуйста проверьте правильность введённых данных'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -40,10 +41,8 @@ export default function LoginPage() {
 
   const [showPassword, setShowPassword] = useState(false)
   const [generalError, setGeneralError] = useState('')
-
-  const destination =
-    (location.state as LoginLocationState | null)?.from ??
-    ROUTES.HOME
+  
+  const destination = (location.state as LoginLocationState | null)?.from ?? ROUTES.HOME
 
   const {
     control,
@@ -52,15 +51,16 @@ export default function LoginPage() {
   } = useForm<LoginFormData>({
     resolver: yupResolver(loginSchema),
     mode: 'onSubmit',
-    defaultValues: {
-      email: '',
-      password: '',
-    },
+    defaultValues: { email: '', password: '' },
   })
 
-  const onSubmit = () => {
+  // Обработка успешной отправки формы
+  const onSubmit = async () => {
     try {
       setGeneralError('')
+      // Пример запроса в Redux / API:
+      // await dispatch(loginUser(data)).unwrap()
+      // после входа редирект на ту страницу откуда пришли
       navigate(destination, { replace: true })
     } catch {
       setGeneralError(LOGIN_FORM_ERROR_MESSAGE)
@@ -71,15 +71,13 @@ export default function LoginPage() {
     setGeneralError(LOGIN_FORM_ERROR_MESSAGE)
   }
 
-  const isButtonDisabled =
-    isSubmitting ||
-    (isSubmitted && Object.keys(errors).length > 0)
+  // Блокируем кнопку, если идет отправка или если после первой попытки отправки есть ошибки
+  const isButtonDisabled = isSubmitting || (isSubmitted && Object.keys(errors).length > 0)
 
   return (
     <main className={styles.loginPage}>
       <header className={styles.header}>
         <Logo aria-label="Перейти на главную страницу" />
-
         <button
           className={styles.closeButton}
           type="button"
@@ -87,12 +85,7 @@ export default function LoginPage() {
           aria-label="Закрыть страницу входа"
         >
           <span>Закрыть</span>
-
-          <img
-            src={CrossBlack}
-            alt=""
-            aria-hidden="true"
-          />
+          <img src={CrossBlack} alt="" aria-hidden="true" />
         </button>
       </header>
 
@@ -100,20 +93,12 @@ export default function LoginPage() {
 
       <div className={styles.content}>
         <Card className={styles.formCard}>
-          <form
-            className={styles.form}
-            onSubmit={handleSubmit(onSubmit, onError)}
-          >
+          <form className={styles.form} onSubmit={handleSubmit(onSubmit, onError)}>
             <div className={styles.socialButtons}>
               <Button
                 type="button"
                 variant="tertiary"
-                iconLeft={
-                  <img
-                    src={GoogleIcon}
-                    alt="Кнопка продолжить с логотипом Google"
-                  />
-                }
+                iconLeft={<img src={GoogleIcon} alt="Кнопка продолжить с логотипом Google" />}
                 className={styles.socialButton}
               >
                 Продолжить с Google
@@ -122,12 +107,7 @@ export default function LoginPage() {
               <Button
                 type="button"
                 variant="tertiary"
-                iconLeft={
-                  <img
-                    src={AppleIcon}
-                    alt="Кнопка продолжить с логотипом Apple"
-                  />
-                }
+                iconLeft={<img src={AppleIcon} alt="Кнопка продолжить с логотипом Apple" />}
                 className={styles.socialButton}
               >
                 Продолжить с Apple
@@ -147,13 +127,10 @@ export default function LoginPage() {
                     type="email"
                     label="Email"
                     placeholder="Введите email"
-                    error={
-                      errors.email ? ' ' : undefined
-                    }
+                    error={errors.email ? ' ' : undefined}
                   />
                 )}
               />
-
               <Controller
                 name="password"
                 control={control}
@@ -163,36 +140,21 @@ export default function LoginPage() {
                     id="password"
                     label="Пароль"
                     placeholder="Введите пароль"
-                    type={
-                      showPassword
-                        ? 'text'
-                        : 'password'
-                    }
-                    error={
-                      errors.password
-                        ? ' '
-                        : undefined
-                    }
+                    type={showPassword ? 'text' : 'password'}
+                    error={errors.password ? ' ' : undefined}
                     iconRight={
                       <PasswordToggle
                         visible={showPassword}
-                        onClick={() =>
-                          setShowPassword(
-                            (prev) => !prev,
-                          )
-                        }
+                        onClick={() => setShowPassword((prev) => !prev)}
                       />
                     }
                   />
                 )}
               />
             </div>
-
             {generalError && (
-              <div className={styles.errorMessage}>
-                {generalError}
-              </div>
-            )}
+              <div className={styles.errorMessage}>{generalError}</div>
+          )}
 
             <Button
               type="submit"
@@ -203,11 +165,7 @@ export default function LoginPage() {
               {isSubmitting ? 'Вход...' : 'Войти'}
             </Button>
 
-            <Link
-              className={styles.registerLink}
-              to={ROUTES.REGISTER}
-              state={location.state}
-            >
+            <Link className={styles.registerLink} to={ROUTES.REGISTER_STEP_1} state={location.state}>
               Зарегистрироваться
             </Link>
           </form>

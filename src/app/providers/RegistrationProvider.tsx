@@ -7,6 +7,8 @@ import { useLocalStorage } from '@/shared/hooks/useLocalStorage'
 import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 
 export interface RegData {
+  email?: string
+  password?: string
   avatar?: File | null
   name?: string
   birthday?: string
