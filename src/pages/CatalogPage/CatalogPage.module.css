@@ -17,3 +17,24 @@
   flex-direction: column;
   gap: var(--space-2xl);
 }
+
+.emptyState {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-2xl);
+}
+
+.emptyTitle {
+  font-size: var(--font-size-2xl);
+  font-weight: 600;
+}
+
+.emptyText {
+  max-width: 420px;
+  margin: var(--space-md) 0 0;
+  font-size: var(--font-size-base);
+}

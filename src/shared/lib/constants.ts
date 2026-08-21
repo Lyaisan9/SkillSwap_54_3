@@ -5,7 +5,8 @@ export const ROUTES = {
   FAVORITES: '/favorites',
   CREATE: '/create',
   LOGIN: '/login',
- 
+
+  REGISTER: '/register/step1',
   REGISTER_STEP_1: '/register/step1',
   REGISTER_STEP_2: '/register/step2',
   REGISTER_STEP_3: '/register/step3',
@@ -47,5 +48,5 @@ export const MOCK_CITIES = [
   { id: '13', name: 'Волгоград' },
   { id: '14', name: 'Краснодар' },
   { id: '15', name: 'Нижний Новгород' },
-  { id: '16', name: 'Челябинск' }
+  { id: '16', name: 'Челябинск' },
 ] as const

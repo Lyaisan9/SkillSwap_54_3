@@ -19,30 +19,47 @@ interface FormData {
   photo: string
 }
 
-export const ProfileForm = ({ user, email }: ProfileFormProps) => {
-  const createInitialData = (): FormData => ({
-    name: user.name,
-    email,
-    dateOfBirth: user.dateOfBirth,
-    gender: user.gender,
-    city: user.city,
-    about: user.about,
-    photo: user.photo,
-  })
+const createInitialData = (
+  user: User,
+  email: string,
+): FormData => ({
+  name: user.name,
+  email,
+  dateOfBirth: user.dateOfBirth,
+  gender: user.gender,
+  city: user.city,
+  about: user.about,
+  photo: user.photo,
+})
 
-  const [formData, setFormData] = useState<FormData>(createInitialData)
-  const [initialData, setInitialData] = useState<FormData>(createInitialData)
-  const [isPasswordOpen, setIsPasswordOpen] = useState(false)
+export const ProfileForm = ({
+  user,
+  email,
+}: ProfileFormProps) => {
+  const [formData, setFormData] = useState<FormData>(() =>
+    createInitialData(user, email),
+  )
+
+  const [initialData, setInitialData] =
+    useState<FormData>(() =>
+      createInitialData(user, email),
+    )
+
+  const [isPasswordOpen, setIsPasswordOpen] =
+    useState(false)
+
   const [password, setPassword] = useState('')
 
   useEffect(() => {
-    const data = createInitialData()
+    const data = createInitialData(user, email)
+
     setFormData(data)
     setInitialData(data)
   }, [user, email])
 
   const isChanged =
-    JSON.stringify(formData) !== JSON.stringify(initialData)
+    JSON.stringify(formData) !==
+    JSON.stringify(initialData)
 
   const updateField = <K extends keyof FormData>(
     field: K,
@@ -76,7 +93,10 @@ export const ProfileForm = ({ user, email }: ProfileFormProps) => {
             label="Почта"
             value={formData.email}
             onChange={(event) =>
-              updateField('email', event.target.value)
+              updateField(
+                'email',
+                event.target.value,
+              )
             }
           />
 
@@ -94,7 +114,9 @@ export const ProfileForm = ({ user, email }: ProfileFormProps) => {
                 label="Новый пароль"
                 type="password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) =>
+                  setPassword(event.target.value)
+                }
               />
             )}
           </div>
@@ -103,7 +125,10 @@ export const ProfileForm = ({ user, email }: ProfileFormProps) => {
             label="Имя"
             value={formData.name}
             onChange={(event) =>
-              updateField('name', event.target.value)
+              updateField(
+                'name',
+                event.target.value,
+              )
             }
           />
 
@@ -113,7 +138,10 @@ export const ProfileForm = ({ user, email }: ProfileFormProps) => {
               type="date"
               value={formData.dateOfBirth}
               onChange={(event) =>
-                updateField('dateOfBirth', event.target.value)
+                updateField(
+                  'dateOfBirth',
+                  event.target.value,
+                )
               }
             />
 
@@ -128,19 +156,27 @@ export const ProfileForm = ({ user, email }: ProfileFormProps) => {
             label="Город"
             value={formData.city}
             onChange={(event) =>
-              updateField('city', event.target.value)
+              updateField(
+                'city',
+                event.target.value,
+              )
             }
           />
 
           <div className={styles.about}>
-            <label htmlFor="about">О себе</label>
+            <label htmlFor="about">
+              О себе
+            </label>
 
             <textarea
               id="about"
               className={styles.textarea}
               value={formData.about}
               onChange={(event) =>
-                updateField('about', event.target.value)
+                updateField(
+                  'about',
+                  event.target.value,
+                )
               }
             />
           </div>
