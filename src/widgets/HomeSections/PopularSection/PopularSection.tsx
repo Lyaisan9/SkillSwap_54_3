@@ -1,9 +1,4 @@
-import { useEffect, useState } from 'react'
 import { generatePath } from 'react-router-dom'
-
-import { fetchUsers } from '@/api/users'
-import { fetchSkills } from '@/api/skills'
-import { fetchCategories, type Category } from '@/api/categories'
 
 import { UserCard } from '@/entities/user'
 import {
@@ -15,7 +10,12 @@ import { calculateAge } from '@/shared/lib/helpers'
 import { ROUTES } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
 
-import type { HomeUser, HomeSkill } from '../lib/types'
+import type {
+  HomeUser,
+  HomeSkill,
+} from '../lib/types'
+
+import type { Category } from '@/api/categories'
 
 import styles from './PopularSection.module.css'
 
@@ -41,60 +41,24 @@ function ArrowRight() {
 
 interface PopularSectionProps {
   title?: string
+  users: HomeUser[]
+  skills: HomeSkill[]
+  categories: Category[]
 }
 
 export function PopularSection({
   title = 'Популярное',
+  users,
+  skills,
+  categories,
 }: PopularSectionProps) {
-  const [users, setUsers] = useState<HomeUser[]>([])
-  const [skillsById, setSkillsById] = useState<Record<string, HomeSkill>>({})
-  const [categories, setCategories] = useState<Category[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    let cancelled = false
-
-    async function loadData() {
-      try {
-        const [rawUsers, rawSkills, rawCategories] = await Promise.all([
-          fetchUsers(),
-          fetchSkills(),
-          fetchCategories(),
-        ])
-
-        if (cancelled) return
-
-        setUsers(rawUsers as unknown as HomeUser[])
-
-        const skills = rawSkills as unknown as HomeSkill[]
-
-        setSkillsById(
-          Object.fromEntries(skills.map((skill) => [skill.id, skill])),
-        )
-
-        setCategories(rawCategories)
-      } catch (error) {
-        console.error(
-          'Не удалось загрузить данные секции «Популярное»:',
-          error,
-        )
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false)
-        }
-      }
-    }
-
-    loadData()
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const skillsById = Object.fromEntries(
+    skills.map((skill) => [skill.id, skill]),
+  )
 
   const popularUsers = users.slice(0, 3)
 
-  if (isLoading || popularUsers.length === 0) {
+  if (popularUsers.length === 0) {
     return null
   }
 
@@ -121,7 +85,10 @@ export function PopularSection({
             city={user.city}
             age={calculateAge(user.dateOfBirth)}
             avatarUrl={user.photo}
-            canTeach={mapTeachSkillsToCard(user.skills, skillsById)}
+            canTeach={mapTeachSkillsToCard(
+              user.skills,
+              skillsById,
+            )}
             wantsToLearn={mapWantsToLearnToCard(
               user.wantsToLearn,
               categories,

@@ -1,9 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { generatePath } from 'react-router-dom'
-
-import { fetchUsers } from '@/api/users'
-import { fetchSkills } from '@/api/skills'
-import { fetchCategories, type Category } from '@/api/categories'
 
 import { UserCard } from '@/entities/user'
 import {
@@ -15,7 +11,12 @@ import { calculateAge } from '@/shared/lib/helpers'
 import { ROUTES } from '@/shared/lib/constants'
 import { Spinner } from '@/shared/ui/Spinner'
 
-import type { HomeUser, HomeSkill } from '../lib/types'
+import type { Category } from '@/api/categories'
+
+import type {
+  HomeUser,
+  HomeSkill,
+} from '../lib/types'
 
 import styles from './RecommendedSection.module.css'
 
@@ -23,66 +24,48 @@ const INITIAL_COUNT = 9
 const LOAD_COUNT = 6
 const LOAD_DELAY = 5000
 
-export function RecommendedSection() {
-  const [users, setUsers] = useState<HomeUser[]>([])
-  const [skillsById, setSkillsById] = useState<Record<string, HomeSkill>>({})
-  const [categories, setCategories] = useState<Category[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+interface RecommendedSectionProps {
+  users: HomeUser[]
+  skills: HomeSkill[]
+  categories: Category[]
+}
 
-  const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT)
-  const [isLoadingMore, setIsLoadingMore] = useState(false)
+export function RecommendedSection({
+  users,
+  skills,
+  categories,
+}: RecommendedSectionProps) {
+  const [visibleCount, setVisibleCount] =
+    useState(INITIAL_COUNT)
 
-  const loadMoreRef = useRef<HTMLDivElement | null>(null)
+  const [isLoadingMore, setIsLoadingMore] =
+    useState(false)
+
+  const loadMoreRef =
+    useRef<HTMLDivElement | null>(null)
+
+  const skillsById = useMemo(
+    () =>
+      Object.fromEntries(
+        skills.map((skill) => [skill.id, skill]),
+      ),
+    [skills],
+  )
 
   useEffect(() => {
-    let cancelled = false
-
-    async function loadData() {
-      try {
-        const [rawUsers, rawSkills, rawCategories] = await Promise.all([
-          fetchUsers(),
-          fetchSkills(),
-          fetchCategories(),
-        ])
-
-        if (cancelled) return
-
-        setUsers(rawUsers as unknown as HomeUser[])
-
-        const skills = rawSkills as unknown as HomeSkill[]
-
-        setSkillsById(
-          Object.fromEntries(skills.map((skill) => [skill.id, skill])),
-        )
-
-        setCategories(rawCategories)
-      } catch (error) {
-        console.error(
-          'Не удалось загрузить данные секции «Рекомендуемое»:',
-          error,
-        )
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false)
-        }
-      }
-    }
-
-    loadData()
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
+    setVisibleCount(INITIAL_COUNT)
+    setIsLoadingMore(false)
+  }, [users])
 
   useEffect(() => {
     const element = loadMoreRef.current
 
-    if (!element || isLoading || isLoadingMore) {
+    if (!element || isLoadingMore) {
       return
     }
 
-    const hasMoreUsers = visibleCount < users.length
+    const hasMoreUsers =
+      visibleCount < users.length
 
     if (!hasMoreUsers) {
       return
@@ -105,7 +88,6 @@ export function RecommendedSection() {
       observer.disconnect()
     }
   }, [
-    isLoading,
     isLoadingMore,
     users.length,
     visibleCount,
@@ -118,7 +100,10 @@ export function RecommendedSection() {
 
     const timeoutId = window.setTimeout(() => {
       setVisibleCount((currentCount) =>
-        Math.min(currentCount + LOAD_COUNT, users.length),
+        Math.min(
+          currentCount + LOAD_COUNT,
+          users.length,
+        ),
       )
 
       setIsLoadingMore(false)
@@ -127,18 +112,26 @@ export function RecommendedSection() {
     return () => {
       window.clearTimeout(timeoutId)
     }
-  }, [isLoadingMore, users.length])
+  }, [
+    isLoadingMore,
+    users.length,
+  ])
 
-  const recommendedUsers = users.slice(0, visibleCount)
+  const recommendedUsers = users.slice(
+    0,
+    visibleCount,
+  )
 
-  if (isLoading || recommendedUsers.length === 0) {
+  if (recommendedUsers.length === 0) {
     return null
   }
 
   return (
     <section className={styles.section}>
       <div className={styles.header}>
-        <h2 className={styles.title}>Рекомендуемое</h2>
+        <h2 className={styles.title}>
+          Рекомендуемое
+        </h2>
       </div>
 
       <div className={styles.grid}>
@@ -150,7 +143,10 @@ export function RecommendedSection() {
             city={user.city}
             age={calculateAge(user.dateOfBirth)}
             avatarUrl={user.photo}
-            canTeach={mapTeachSkillsToCard(user.skills, skillsById)}
+            canTeach={mapTeachSkillsToCard(
+              user.skills,
+              skillsById,
+            )}
             wantsToLearn={mapWantsToLearnToCard(
               user.wantsToLearn,
               categories,
@@ -167,7 +163,10 @@ export function RecommendedSection() {
       </div>
 
       {visibleCount < users.length && (
-        <div ref={loadMoreRef}>
+        <div
+          ref={loadMoreRef}
+          className={styles.loadMore}
+        >
           {isLoadingMore && <Spinner />}
         </div>
       )}
