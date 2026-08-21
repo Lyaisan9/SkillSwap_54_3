@@ -16,25 +16,36 @@ export const UserCard = ({
   city,
   age,
   avatarUrl,
+  avatarSize = 'default',
+  description,
   canTeach,
   wantsToLearn,
   isFavorite = false,
+  showFavorite = true,
   onToggleFavorite,
   exchangeProposed = false,
+  showAction = true,
   detailsHref,
   onDetailsClick,
   className = '',
 }: UserCardProps) => {
   return (
     <Card className={`${styles.cardBody} ${className}`}>
+      {showFavorite && (
       <Like
         className={styles.likeButton}
         active={isFavorite}
         onClick={() => onToggleFavorite?.(id)}
       />
+      )}
 
       <div className={styles.header}>
-        <img className={styles.avatar} src={avatarUrl} alt="" />
+        <img
+          className={`${styles.avatar} ${avatarSize === 'large' ? styles.avatarLarge : ''}`}
+          src={avatarUrl}
+          alt=""
+
+        />
         <div className={styles.info}>
           <h3 className={styles.name}>{name}</h3>
           <p className={styles.location}>
@@ -42,6 +53,10 @@ export const UserCard = ({
           </p>
         </div>
       </div>
+
+      {description && (
+        <p className={styles.description}>{description}</p>
+      )}
 
       <div className={styles.section}>
         <h4 className={styles.sectionTitle}>Может научить:</h4>
@@ -53,7 +68,8 @@ export const UserCard = ({
         {wantsToLearn.length > 0 && <TagGroup tags={toTagItems(wantsToLearn)} />}
       </div>
 
-      {exchangeProposed ? (
+      { showAction &&
+      (exchangeProposed ? (
         <button type="button" className={styles.exchangeProposedButton} disabled>
           <ClockIcon />
           Обмен предложен
@@ -66,7 +82,7 @@ export const UserCard = ({
         <button type="button" className={styles.detailsButton} onClick={() => onDetailsClick?.(id)}>
           Подробнее
         </button>
-      )}
+      ))}
     </Card>
   )
 }
