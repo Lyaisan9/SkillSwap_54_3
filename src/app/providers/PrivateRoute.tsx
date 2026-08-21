@@ -3,7 +3,7 @@ import { useAppSelector } from '@/store/hooks'
 // добавьте импорт селекторов состояния авторизации пользователя после их создания
 // selectUserIsAuth - селектор для проверки, авторизован ли пользователь
 // selectUserIsAuthChecked - селектор для проверки, завершена ли проверка авторизации пользователя
-import { selectUserIsAuth, selectUserIsAuthChecked } from '@/entities/auth/authSliсe'
+import { selectUserIsAuth, selectUserIsAuthChecked } from '@/entities/auth/authSlice'
 import { ROUTES } from '@/shared/lib/constants'
 import { Spinner } from '@/shared/ui/Spinner'
 
