@@ -27,13 +27,17 @@ export interface UserCardProps {
   /** возраст числом, карточка сама склоняет «год/года/лет» */
   age: number
   avatarUrl: string
+  avatarSize?: 'default' | 'large'
+  description?: string
   canTeach: UserCardSkill[]
   wantsToLearn: UserCardSkill[]
   /** заполнено ли сердечко */
   isFavorite?: boolean
+  showFavorite?: boolean
   onToggleFavorite?: (id: string) => void
   /** показывает вариант кнопки «Обмен предложен» вместо «Подробнее» */
   exchangeProposed?: boolean
+  showAction?: boolean
   /** если передан — кнопка «Подробнее» рендерится как ссылка на страницу профиля */
   detailsHref?: string
   onDetailsClick?: (id: string) => void

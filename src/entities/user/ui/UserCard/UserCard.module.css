@@ -108,3 +108,17 @@
   border: 1px solid var(--color-disabled);
   cursor: default;
 }
+
+.description {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.avatarLarge {
+  width: 100px;
+  height: 100px;
+}
