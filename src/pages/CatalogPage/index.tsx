@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchQuery } from '@/shared/hooks/useSearchQuery'
 
 import { fetchSkills } from '@/api/skills'
 import {
@@ -28,6 +29,7 @@ import type {
 } from '@/widgets/HomeSections/lib/types'
 
 import { filterUsers } from './lib/filterUsers'
+import { filterSkills } from './lib/filterSkills'
 
 import styles from './CatalogPage.module.css'
 
@@ -50,6 +52,8 @@ export default function CatalogPage() {
 
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(false)
+
+  const {searchQuery} = useSearchQuery();
 
   const authUser = getAuthUser()
   const isAuthorized = Boolean(authUser)
@@ -107,15 +111,24 @@ export default function CatalogPage() {
       return []
     }
 
-    return filterUsers(
+    let result = filterUsers(
       users,
       skills,
       filters,
     ) as HomeUser[]
+
+    result = filterSkills(
+      result,
+      skills,
+      searchQuery,
+    )
+
+    return result
   }, [
     users,
     skills,
     filters,
+    searchQuery,
     isLoading,
     error,
   ])
@@ -157,12 +170,11 @@ export default function CatalogPage() {
               filteredUsers.length === 0 && (
                 <div className={styles.emptyState}>
                   <p className={styles.emptyTitle}>
-                    Ничего не найдено
+                    {searchQuery ? 'По вашему запросу ничего не найдено' : 'Ничего не найдено'}
                   </p>
 
                   <p className={styles.emptyText}>
-                    Попробуйте изменить параметры
-                    фильтрации или сбросить фильтры.
+                    Попробуйте изменить параметры фильтрации или сбросить фильтры.
                   </p>
                 </div>
               )}
