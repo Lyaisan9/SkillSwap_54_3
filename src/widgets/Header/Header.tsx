@@ -1,6 +1,7 @@
 
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useSearchQuery } from '@/shared/hooks/useSearchQuery'
 import { getAuthUser } from '@/features/auth/model/authUtils'
 import { LOCAL_STORAGE_KEYS, ROUTES } from '@/shared/lib/constants'
 import { CategoriesMenu } from '@/widgets/CategoriesMenu'
@@ -99,6 +100,8 @@ export function Header() {
     const savedTheme = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME)
     return savedTheme === 'dark' ? 'dark' : 'light'
   })
+  const { searchQuery, setSearchQuery } = useSearchQuery();
+
   const closeNotifications = () => {setIsNotificationsOpen(false)}
 
   useEffect(() => {
@@ -120,6 +123,10 @@ export function Header() {
 
   const toggleTheme = () => {
     setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'))
+  }
+
+  const handleSearcheChange = (e:React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
   }
 
   return (
@@ -144,6 +151,8 @@ export function Header() {
             type="search"
             placeholder="Искать навык"
             aria-label="Поиск навыка"
+            value={searchQuery}
+            onChange={handleSearcheChange}
           />
         </div>
 
