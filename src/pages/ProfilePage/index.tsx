@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { getAuthUser } from '@/features/auth/model/authUtils'
+import { useAppSelector } from '@/store/hooks'
+import { selectCurrentUser } from '@/entities/auth/authSlice'
 import { Header } from '@/widgets/Header'
 import { Footer } from '@/widgets/Footer/Footer'
 import { MOCK_CITIES, ROUTES } from '@/shared/lib/constants'
@@ -304,7 +305,7 @@ function ArrowDownIcon() {
 
 export default function ProfilePage() {
   const navigate = useNavigate()
-  const authUser = getAuthUser()
+  const authUser = useAppSelector(selectCurrentUser)
 
   const [profile, setProfile] = useState<ProfileData>({
     ...DEFAULT_PROFILE,

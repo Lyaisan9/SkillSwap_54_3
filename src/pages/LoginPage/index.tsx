@@ -3,6 +3,8 @@ import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useState } from 'react'
+import { useAppDispatch } from '@/store/hooks'
+import { loginUser } from '@/entities/auth/authSlice'
 import { Input } from '@/shared/ui/Input'
 import { Button } from '@/shared/ui/Button'
 import { Logo } from '@/shared/ui/Logo'
@@ -38,6 +40,7 @@ const LOGIN_FORM_ERROR_MESSAGE =
 export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const dispatch = useAppDispatch()
 
   const [showPassword, setShowPassword] = useState(false)
   const [generalError, setGeneralError] = useState('')
@@ -55,11 +58,10 @@ export default function LoginPage() {
   })
 
   // Обработка успешной отправки формы
-  const onSubmit = async () => {
+  const onSubmit = async (formData: LoginFormData) => {
     try {
       setGeneralError('')
-      // Пример запроса в Redux / API:
-      // await dispatch(loginUser(data)).unwrap()
+      await dispatch(loginUser(formData)).unwrap()
       // после входа редирект на ту страницу откуда пришли
       navigate(destination, { replace: true })
     } catch {

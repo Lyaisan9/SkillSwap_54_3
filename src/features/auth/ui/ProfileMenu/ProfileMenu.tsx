@@ -2,7 +2,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Card } from '@/shared/ui/Card'
 import { useClickOutside } from '@/shared/hooks/useClickOutside'
 import { ROUTES } from '@/shared/lib/constants'
-import { clearAuthUser } from '../../model/authUtils'
+import { useAppDispatch } from '@/store/hooks'
+import { logoutUser } from '@/entities/auth/authSlice'
 import { LogoutIcon } from './icons'
 import styles from './ProfileMenu.module.css'
 
@@ -13,10 +14,11 @@ interface ProfileMenuProps {
 
 export const ProfileMenu = ({ onClose, className = '' }: ProfileMenuProps) => {
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
   const ref = useClickOutside<HTMLDivElement>(onClose)
 
   const handleLogout = () => {
-    clearAuthUser()
+    dispatch(logoutUser())
     onClose()
     navigate(ROUTES.HOME)
   }

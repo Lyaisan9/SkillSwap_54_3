@@ -8,7 +8,8 @@ import {
 } from '@/api/categories'
 import { fetchUsers } from '@/api/users'
 
-import { getAuthUser } from '@/features/auth/model/authUtils'
+import { useAppSelector } from '@/store/hooks'
+import { selectUserIsAuth } from '@/entities/auth/authSlice'
 
 import {
   Filters,
@@ -55,8 +56,7 @@ export default function CatalogPage() {
 
   const {searchQuery} = useSearchQuery();
 
-  const authUser = getAuthUser()
-  const isAuthorized = Boolean(authUser)
+  const isAuthorized = useAppSelector(selectUserIsAuth)
 
   useEffect(() => {
     let cancelled = false

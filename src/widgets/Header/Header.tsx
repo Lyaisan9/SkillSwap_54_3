@@ -2,7 +2,8 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useSearchQuery } from '@/shared/hooks/useSearchQuery'
-import { getAuthUser } from '@/features/auth/model/authUtils'
+import { useAppSelector } from '@/store/hooks'
+import { selectCurrentUser } from '@/entities/auth/authSlice'
 import { LOCAL_STORAGE_KEYS, ROUTES } from '@/shared/lib/constants'
 import { CategoriesMenu } from '@/widgets/CategoriesMenu'
 import { Logo } from '../../shared/ui/Logo'
@@ -93,7 +94,7 @@ function HeartIcon() {
 }
 
 export function Header() {
-  const [authUser, setAuthUser] = useState(() => getAuthUser())
+  const authUser = useAppSelector(selectCurrentUser)
   const [isNotificationsOpen, setIsNotificationsOpen] =
     useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -108,18 +109,6 @@ export function Header() {
     document.documentElement.dataset.theme = theme
     localStorage.setItem(LOCAL_STORAGE_KEYS.THEME, theme)
   }, [theme])
-
-  useEffect(() => {
-    const handleStorageChange = () => {
-      setAuthUser(getAuthUser())
-    }
-
-    window.addEventListener('storage', handleStorageChange)
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange)
-    }
-  }, [])
 
   const toggleTheme = () => {
     setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'))

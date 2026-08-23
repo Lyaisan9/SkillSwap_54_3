@@ -7,8 +7,10 @@ import { Textarea } from '@/shared/ui/Textarea/index'
 import { Checkbox } from '@/shared/ui/Checkbox/Checkbox'
 import { fetchCategories, Category } from '@/api/categories'
 import { useReg } from '@/app/providers/RegistrationProvider'
+import { useAppDispatch } from '@/store/hooks'
+import { registerUser } from '@/entities/auth/authSlice'
 import styles from './RegistrationCommon.module.css'
-import { ROUTES } from '@/shared/lib/constants'
+import { ROUTES, MOCK_CITIES } from '@/shared/lib/constants'
 import { Logo } from '@/shared/ui/Logo'
 
 import schoolBoard from '@/assets/Illustrations/school-board.svg'
@@ -16,7 +18,11 @@ import galleryAdd from '@/assets/Icons/gallery-add.svg'
 
 export default function Step3() {
   const navigate = useNavigate()
-  const { data, setData } = useReg()
+  const dispatch = useAppDispatch()
+  const { data, setData, clear } = useReg()
+
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
 
@@ -89,7 +95,42 @@ export default function Step3() {
   }
 
   const handleBack = () => navigate('/register/step2')
-  const handleFinish = () => navigate('/')
+
+  const handleFinish = async () => {
+    if (!data.email || !data.password || !data.name) return
+
+    setSubmitError('')
+    setIsSubmitting(true)
+
+    try {
+      await dispatch(
+        registerUser({
+          email: data.email,
+          password: data.password,
+          name: data.name,
+          city: MOCK_CITIES.find((city) => city.id === data.city)?.name,
+          gender: data.gender === 'male' ? 'мужской' : data.gender === 'female' ? 'женский' : undefined,
+          dateOfBirth: data.birthday,
+          wantsToLearn: data.learnSubcategories ?? [],
+          skill: data.skillName
+            ? {
+                title: data.skillName,
+                categoryId: Number((data.skillCategories ?? [])[0]),
+                subcategory: (data.skillSubcategories ?? [])[0] ?? '',
+                description: data.skillDescription ?? '',
+              }
+            : undefined,
+        }),
+      ).unwrap()
+
+      clear()
+      navigate(ROUTES.HOME)
+    } catch (error) {
+      setSubmitError(typeof error === 'string' ? error : 'Не удалось завершить регистрацию')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   // Валидация: Название, минимум 1 категория, минимум 1 подкатегория и описание
   const isValid =
@@ -245,6 +286,8 @@ export default function Step3() {
               )}
             </div>
 
+            {submitError && <p className={styles.errorMessage}>{submitError}</p>}
+
             {/* КНОПКИ ВНИЗУ */}
             <div className={styles.buttonsRow}>
               <Button onClick={handleBack} className={styles.actionButton} variant="secondary">
@@ -253,10 +296,10 @@ export default function Step3() {
               <Button
                 onClick={handleFinish}
                 className={styles.actionButton}
-                disabled={!isValid}
+                disabled={!isValid || isSubmitting}
                 variant="primary"
               >
-                Продолжить
+                {isSubmitting ? 'Регистрация...' : 'Продолжить'}
               </Button>
             </div>
           </div>
