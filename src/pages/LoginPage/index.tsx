@@ -15,6 +15,9 @@ import GoogleIcon from '@/assets/Icons/Google.svg'
 import AppleIcon from '@/assets/Icons/Apple.svg'
 import LightBulb from '@/assets/Illustrations/light-bulb.svg'
 
+import { loginUser } from '@/api/users'
+import { saveAuthUser } from '@/features/auth/model/authUtils'
+
 import styles from './LoginePage.module.css'
 
 type LoginLocationState = {
@@ -41,7 +44,7 @@ export default function LoginPage() {
 
   const [showPassword, setShowPassword] = useState(false)
   const [generalError, setGeneralError] = useState('')
-  
+
   const destination = (location.state as LoginLocationState | null)?.from ?? ROUTES.HOME
 
   const {
@@ -55,9 +58,18 @@ export default function LoginPage() {
   })
 
   // Обработка успешной отправки формы
-  const onSubmit = async () => {
+  const onSubmit = async (data: LoginFormData) => {
     try {
       setGeneralError('')
+
+      const user = await loginUser(data.email, data.password);
+
+      saveAuthUser({
+        id: user.id,
+        name: user.name,
+        email: data.email,
+        avatarUrl: user.photo || null,
+      })
       // Пример запроса в Redux / API:
       // await dispatch(loginUser(data)).unwrap()
       // после входа редирект на ту страницу откуда пришли

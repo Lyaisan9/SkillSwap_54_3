@@ -2,6 +2,8 @@
   {
     "id": "user_001",
     "name": "Александр",
+    "email": "test@yandex.ru",
+    "password": "password123",
     "city": "Москва",
     "gender": "мужской",
     "dateOfBirth": "1992-04-15",
