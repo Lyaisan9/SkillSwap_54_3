@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 
 import { fetchSkillById, fetchSkills } from "@/api/skills";
 import { fetchUsers } from "@/api/users";
 import { fetchCategories, type Category } from "@/api/categories";
-
+import { useAppSelector } from "@/store/hooks";
 import { UserCard } from "@/entities/user";
 import { SkillCard } from "@/entities/skill/ui/SkillCard";
 import {
@@ -19,11 +19,14 @@ import { Like } from "@/shared/ui/Like";
 import { Modal } from "@/shared/ui/Modal";
 import { ClockIcon } from "@/entities/user/ui/UserCard/icons";
 import { useLocalStorage } from "@/shared/hooks/useLocalStorage";
-import { LOCAL_STORAGE_KEYS } from "@/shared/lib/constants";
+import { selectUserIsAuth } from "@/entities/auth/authSlice";
+import { ROUTES, LOCAL_STORAGE_KEYS } from "@/shared/lib/constants";
+import { SwapRequest, AuthUser } from "@/shared/types";
 
 import shareIcon from "@/assets/Icons/share.svg";
 import moreIcon from "@/assets/Icons/more-square.svg";
 import exchangeSuccessIcon from "@/assets/Illustrations/exchange-success.svg";
+import userCircleIcon from "@/assets/Illustrations/user-circle.svg"
 
 import { Header } from "@/widgets/Header";
 import { Footer } from "@/widgets/Footer/Footer";
@@ -58,18 +61,47 @@ interface SkillPageUser {
 
 export default function SkillPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
 
+  // Получаем статус авторизации пользователя из Redux
+  const isAuth = useAppSelector(selectUserIsAuth);
+
+  // Если в localStorage также хранится объект авторизованного пользователя (AuthUser), 
+  // его можно достать для формирования fromUserId в SwapRequest:
+  const [authUser] = useLocalStorage<AuthUser | null>(
+    LOCAL_STORAGE_KEYS.AUTH_USER,
+    null
+  );
+  
   const [skill, setSkill] = useState<SkillPageSkill | null>(null);
   const [skills, setSkills] = useState<SkillPageSkill[]>([]);
   const [users, setUsers] = useState<SkillPageUser[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
-  const [exchangeProposed, setExchangeProposed] = useState(false);
+
   const [favorites, setFavorites] = useLocalStorage<string[]>(
     LOCAL_STORAGE_KEYS.FAVORITES,
     [],
   );
+
+  // Массив запросов обмена (SwapRequest[])
+  const [requests, setRequests] = useLocalStorage<SwapRequest[]>(
+    LOCAL_STORAGE_KEYS.REQUESTS,
+    [],
+  );
+
+  // Проверяем, отправлял ли текущий пользователь запрос на этот навык
+  const exchangeProposed = useMemo(() => {
+    if (!id) return false;
+    return requests.some(
+      (req) => req.skillId === id && (!authUser || req.fromUserId === authUser.id)
+    );
+  }, [requests, id, authUser]);
+
   const toggleFavorite = (id: string) => {
     setFavorites((current) =>
       current.includes(id)
@@ -78,40 +110,75 @@ export default function SkillPage() {
     );
   };
 
+  const handleExchangeClick = () => {
+    if (!isAuth) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+    setIsExchangeModalOpen(true);
+  };
+
+  // Подтверждение обмена в модалке: создаем объект SwapRequest и сохраняем в localStorage
+  const handleConfirmExchange = () => {
+    if (id && skill) {
+      const now = new Date().toISOString();
+      const newRequest: SwapRequest = {
+        id: `req_${Date.now()}`,
+        skillId: id,
+        fromUserId: authUser?.id ?? "current_user",
+        toUserId: skill.authorId,
+        status: "pending",
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      // Добавляем новый запрос, если его еще нет
+      if (!requests.some((req) => req.skillId === id)) {
+        setRequests([...requests, newRequest]);
+      }
+    }
+    setIsExchangeModalOpen(false);
+  };
+
+  const handleGoToLogin = () => {
+    setIsAuthModalOpen(false);
+    navigate(ROUTES.LOGIN, { state: { from: location.pathname } });
+  };
+
+  const loadData = async (currentId: string, isCancelled: () => boolean) => {
+    try {
+      const [rawSkill, rawSkills, rawUsers, rawCategories] =
+        await Promise.all([
+          fetchSkillById(currentId),
+          fetchSkills(),
+          fetchUsers(),
+          fetchCategories(),
+        ]);
+
+      if (isCancelled()) return;
+
+      setSkill((rawSkill as unknown as SkillPageSkill) ?? null);
+      setSkills(rawSkills as unknown as SkillPageSkill[]);
+      setUsers(rawUsers as unknown as SkillPageUser[]);
+      setCategories(rawCategories);
+    } catch (error) {
+      console.error("Не удалось загрузить страницу навыка:", error);
+    } finally {
+      if (!isCancelled()) {
+        setIsLoading(false);
+      }
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
 
-    async function loadData() {
-      if (!id) {
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const [rawSkill, rawSkills, rawUsers, rawCategories] =
-          await Promise.all([
-            fetchSkillById(id),
-            fetchSkills(),
-            fetchUsers(),
-            fetchCategories(),
-          ]);
-
-        if (cancelled) return;
-
-        setSkill((rawSkill as unknown as SkillPageSkill) ?? null);
-        setSkills(rawSkills as unknown as SkillPageSkill[]);
-        setUsers(rawUsers as unknown as SkillPageUser[]);
-        setCategories(rawCategories);
-      } catch (error) {
-        console.error("Не удалось загрузить страницу навыка:", error);
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
+    if (!id) {
+      setIsLoading(false);
+      return;
     }
 
-    loadData();
+    loadData(id, () => cancelled);
 
     return () => {
       cancelled = true;
@@ -234,7 +301,7 @@ export default function SkillPage() {
                   ) : (
                     <Button
                       variant="primary"
-                      onClick={() => setIsExchangeModalOpen(true)}
+                      onClick={handleExchangeClick}
                     >
                       Предложить обмен
                     </Button>
@@ -268,6 +335,31 @@ export default function SkillPage() {
           </section>
         </div>
       </main>
+
+      {/* 1. Модальное окно для НЕавторизованного пользователя */}
+      {isAuthModalOpen && (
+        <Modal
+          onClose={() => setIsAuthModalOpen(false)}
+          className={styles.exchangeModalShell}
+        >
+          <div className={styles.exchangeModal}>
+            <img
+              className={styles.exchangeModalIcon}
+              src={userCircleIcon}
+              alt=""
+            />
+            <h2 className={styles.exchangeModalTitle}>Вам необходимо войти</h2>
+            <p className={styles.exchangeModalText}>
+              Зарегистрируйтесь, если еще не успели
+            </p>
+            <Button variant="primary" onClick={handleGoToLogin}>
+              Войти
+            </Button>
+          </div>
+        </Modal>
+      )}
+
+      {/* 2. Модальное окно для авторизованного пользователя */}
       {isExchangeModalOpen && (
         <Modal
           onClose={() => setIsExchangeModalOpen(false)}
@@ -280,18 +372,10 @@ export default function SkillPage() {
               alt=""
             />
             <h2 className={styles.exchangeModalTitle}>Вы предложили обмен</h2>
-
             <p className={styles.exchangeModalText}>
               Теперь дождитесь подтверждения. Вам придёт уведомление
             </p>
-
-            <Button
-              variant="primary"
-              onClick={() => {
-                setExchangeProposed(true);
-                setIsExchangeModalOpen(false);
-              }}
-            >
+            <Button variant="primary" onClick={handleConfirmExchange}>
               Готово
             </Button>
           </div>
