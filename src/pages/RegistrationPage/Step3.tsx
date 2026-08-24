@@ -10,9 +10,12 @@ import { useReg } from '@/app/providers/RegistrationProvider'
 import styles from './RegistrationCommon.module.css'
 import { ROUTES } from '@/shared/lib/constants'
 import { Logo } from '@/shared/ui/Logo'
-
 import schoolBoard from '@/assets/Illustrations/school-board.svg'
 import galleryAdd from '@/assets/Icons/gallery-add.svg'
+import { registerUser } from '@/api/auth'
+import { saveAuthUser } from '@/features/auth/model/authUtils'
+import { useAppDispatch } from '@/store/hooks'
+import { setUser } from '@/entities/auth/authSlice'
 
 export default function Step3() {
   const navigate = useNavigate()
@@ -88,15 +91,67 @@ export default function Step3() {
     })
   }
 
-  const handleBack = () => navigate('/register/step2')
-  const handleFinish = () => navigate('/')
+  const dispatch = useAppDispatch()
+
+  const handleBack = () => {
+    navigate(ROUTES.REGISTER_STEP_2)
+  }
+
+  const handleFinish = () => {
+    if (!isValid) {
+      return
+    }
+
+    if (!data.email || !data.password) {
+      console.error('Не заполнены email или пароль')
+      return
+    }
+
+    try {
+      const registeredUser = registerUser({
+        id: `user_${Date.now()}`,
+        email: data.email,
+        password: data.password,
+
+        name: data.name || '',
+        avatarUrl: null,
+
+        city: data.city,
+        gender: data.gender,
+        dateOfBirth: data.birthday,
+
+        about: data.skillDescription,
+
+        skills: data.skillSubcategories || [],
+        wantsToLearn: data.learnSubcategories || [],
+      })
+
+      const authUser = saveAuthUser({
+        id: registeredUser.id,
+        name: registeredUser.name,
+        email: registeredUser.email,
+        avatarUrl: registeredUser.avatarUrl,
+      })
+
+      dispatch(setUser(authUser))
+
+      navigate(ROUTES.HOME, {
+        replace: true,
+      })
+    } catch (error) {
+      console.error('Ошибка регистрации:', error)
+    }
+  }
 
   // Валидация: Название, минимум 1 категория, минимум 1 подкатегория и описание
   const isValid =
-    data.skillName &&
+    Boolean(data.email) &&
+    Boolean(data.password) &&
+    Boolean(data.name) &&
+    Boolean(data.skillName) &&
     (data.skillCategories || []).length > 0 &&
     (data.skillSubcategories || []).length > 0 &&
-    data.skillDescription
+    Boolean(data.skillDescription)
 
   return (
     <main className={styles.regPage}>
