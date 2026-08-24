@@ -26,6 +26,13 @@ export interface User {
   wantsToLearn: string[]
 }
 
+// ─── DBUser ──────────────────────────────────────────────
+// Содержит email и password — используется ТОЛЬКО для login
+export interface DBUser extends User {
+  email: string
+  password: string
+}
+
 // ─── Request ─────────────────────────────────────────────
 export type RequestStatus = 'pending' | 'accepted' | 'rejected' | 'inProgress' | 'done'
 
