@@ -20,6 +20,12 @@ import { Modal } from "@/shared/ui/Modal";
 import { ClockIcon } from "@/entities/user/ui/UserCard/icons";
 import { useLocalStorage } from "@/shared/hooks/useLocalStorage";
 import { LOCAL_STORAGE_KEYS } from "@/shared/lib/constants";
+import { getAuthUser } from "@/features/auth/model/authUtils";
+import {
+  createSwapRequest,
+  findActiveRequest,
+} from "@/entities/request/lib/requestUtils";
+import type { SwapRequest } from "@/shared/types";
 
 import shareIcon from "@/assets/Icons/share.svg";
 import moreIcon from "@/assets/Icons/more-square.svg";
@@ -65,11 +71,15 @@ export default function SkillPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
-  const [exchangeProposed, setExchangeProposed] = useState(false);
   const [favorites, setFavorites] = useLocalStorage<string[]>(
     LOCAL_STORAGE_KEYS.FAVORITES,
     [],
   );
+  const [requests, setRequests] = useLocalStorage<SwapRequest[]>(
+    LOCAL_STORAGE_KEYS.REQUESTS,
+    [],
+  );
+  const authUser = getAuthUser();
   const toggleFavorite = (id: string) => {
     setFavorites((current) =>
       current.includes(id)
@@ -158,6 +168,24 @@ export default function SkillPage() {
     [users, author],
   );
 
+  const existingRequest = useMemo(() => {
+    if (!authUser || !skill) return undefined;
+    return findActiveRequest(requests, skill.id, authUser.id, skill.authorId);
+  }, [requests, authUser, skill]);
+
+  const exchangeProposed = Boolean(existingRequest);
+
+  const handleProposeExchange = () => {
+    if (authUser && skill && !existingRequest) {
+      setRequests((current) => [
+        ...current,
+        createSwapRequest(skill.id, authUser.id, skill.authorId),
+      ]);
+    }
+
+    setIsExchangeModalOpen(false);
+  };
+
   if (isLoading) {
     return (
       <main className={styles.page}>
@@ -234,7 +262,9 @@ export default function SkillPage() {
                   ) : (
                     <Button
                       variant="primary"
-                      onClick={() => setIsExchangeModalOpen(true)}
+                      onClick={() => {
+                        if (authUser) setIsExchangeModalOpen(true);
+                      }}
                     >
                       Предложить обмен
                     </Button>
@@ -285,13 +315,7 @@ export default function SkillPage() {
               Теперь дождитесь подтверждения. Вам придёт уведомление
             </p>
 
-            <Button
-              variant="primary"
-              onClick={() => {
-                setExchangeProposed(true);
-                setIsExchangeModalOpen(false);
-              }}
-            >
+            <Button variant="primary" onClick={handleProposeExchange}>
               Готово
             </Button>
           </div>

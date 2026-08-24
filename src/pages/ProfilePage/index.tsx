@@ -5,6 +5,7 @@ import { getAuthUser } from '@/features/auth/model/authUtils'
 import { Header } from '@/widgets/Header'
 import { Footer } from '@/widgets/Footer/Footer'
 import { MOCK_CITIES, ROUTES } from '@/shared/lib/constants'
+import { RequestsPanel } from './RequestsPanel'
 
 import styles from './ProfilePage.module.css'
 
@@ -314,6 +315,7 @@ export default function ProfilePage() {
 
   const [initialProfile] = useState(profile)
   const [showPasswordInput, setShowPasswordInput] = useState(false)
+  const [activeTab, setActiveTab] = useState<'profile' | 'requests'>('profile')
 
   const isChanged =
     profile.email !== initialProfile.email ||
@@ -352,11 +354,16 @@ export default function ProfilePage() {
                   key={item.label}
                   type="button"
                   className={`${styles.menuItem} ${
-                    item.icon === 'profile' ? styles.active : ''
+                    item.icon === activeTab ? styles.active : ''
                   }`}
                   onClick={() => {
                     if (item.icon === 'favorites') {
                       navigate(ROUTES.FAVORITES)
+                      return
+                    }
+
+                    if (item.icon === 'requests' || item.icon === 'profile') {
+                      setActiveTab(item.icon)
                     }
                   }}
                 >
@@ -367,6 +374,9 @@ export default function ProfilePage() {
             </nav>
           </aside>
 
+          {activeTab === 'requests' ? (
+            <RequestsPanel />
+          ) : (
           <section className={styles.profileCard}>
             <div className={styles.form}>
               <div className={styles.field}>
@@ -550,6 +560,7 @@ export default function ProfilePage() {
               </div>
             </div>
           </section>
+          )}
         </div>
       </main>
 
