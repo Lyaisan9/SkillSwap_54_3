@@ -16,14 +16,13 @@ import { calculateAge } from "@/shared/lib/helpers";
 import { Spinner } from "@/shared/ui/Spinner";
 import { Button } from "@/shared/ui/Button";
 import { Like } from "@/shared/ui/Like";
-import { Modal } from "@/shared/ui/Modal";
+import { OfferSentModal } from "@/widgets/ExchangeModals";
 import { ClockIcon } from "@/entities/user/ui/UserCard/icons";
 import { useLocalStorage } from "@/shared/hooks/useLocalStorage";
 import { LOCAL_STORAGE_KEYS } from "@/shared/lib/constants";
 
 import shareIcon from "@/assets/Icons/share.svg";
 import moreIcon from "@/assets/Icons/more-square.svg";
-import exchangeSuccessIcon from "@/assets/Illustrations/exchange-success.svg";
 
 import { Header } from "@/widgets/Header";
 import { Footer } from "@/widgets/Footer/Footer";
@@ -268,35 +267,14 @@ export default function SkillPage() {
           </section>
         </div>
       </main>
-      {isExchangeModalOpen && (
-        <Modal
-          onClose={() => setIsExchangeModalOpen(false)}
-          className={styles.exchangeModalShell}
-        >
-          <div className={styles.exchangeModal}>
-            <img
-              className={styles.exchangeModalIcon}
-              src={exchangeSuccessIcon}
-              alt=""
-            />
-            <h2 className={styles.exchangeModalTitle}>Вы предложили обмен</h2>
-
-            <p className={styles.exchangeModalText}>
-              Теперь дождитесь подтверждения. Вам придёт уведомление
-            </p>
-
-            <Button
-              variant="primary"
-              onClick={() => {
-                setExchangeProposed(true);
-                setIsExchangeModalOpen(false);
-              }}
-            >
-              Готово
-            </Button>
-          </div>
-        </Modal>
-      )}
+      <OfferSentModal
+        isOpen={isExchangeModalOpen}
+        onClose={() => setIsExchangeModalOpen(false)}
+        onConfirm={() => {
+          setExchangeProposed(true);
+          setIsExchangeModalOpen(false);
+        }}
+      />
 
       <Footer />
     </>
