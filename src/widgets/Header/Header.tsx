@@ -1,12 +1,15 @@
-
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+
 import { useSearchQuery } from '@/shared/hooks/useSearchQuery'
-import { getAuthUser } from '@/features/auth/model/authUtils'
 import { LOCAL_STORAGE_KEYS, ROUTES } from '@/shared/lib/constants'
+import { useAppSelector } from '@/store/hooks'
+import { selectUser } from '@/entities/auth/authSlice'
+
 import { CategoriesMenu } from '@/widgets/CategoriesMenu'
 import { Logo } from '../../shared/ui/Logo'
 import { Notifications } from './Notifications'
+
 import styles from './Header.module.css'
 
 function SearchIcon() {
@@ -93,14 +96,20 @@ function HeartIcon() {
 }
 
 export function Header() {
-  const [authUser, setAuthUser] = useState(() => getAuthUser())
+  const authUser = useAppSelector(selectUser)
+
   const [isNotificationsOpen, setIsNotificationsOpen] =
     useState(false)
+
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const savedTheme = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME)
+    const savedTheme = localStorage.getItem(
+      LOCAL_STORAGE_KEYS.THEME,
+    )
+
     return savedTheme === 'dark' ? 'dark' : 'light'
   })
-  const { searchQuery, setSearchQuery } = useSearchQuery();
+
+  const { searchQuery, setSearchQuery } = useSearchQuery()
 
   const closeNotifications = () => {setIsNotificationsOpen(false)}
 
@@ -108,18 +117,6 @@ export function Header() {
     document.documentElement.dataset.theme = theme
     localStorage.setItem(LOCAL_STORAGE_KEYS.THEME, theme)
   }, [theme])
-
-  useEffect(() => {
-    const handleStorageChange = () => {
-      setAuthUser(getAuthUser())
-    }
-
-    window.addEventListener('storage', handleStorageChange)
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange)
-    }
-  }, [])
 
   const toggleTheme = () => {
     setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'))

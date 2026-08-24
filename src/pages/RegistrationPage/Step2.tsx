@@ -87,7 +87,9 @@ export default function Step2() {
     navigate('/register/step3')
   }
 
-  const parsedBirthday = data.birthday ? new Date(data.birthday) : null
+  const parsedBirthday = data.birthday
+  ? new Date(`${data.birthday}T00:00:00`)
+  : null
 
   // Валидация – используем данные из контекста
   const isValid =
@@ -95,6 +97,20 @@ export default function Step2() {
     data.birthday !== null &&
     (data.learnCategories || []).length > 0 &&
     (data.learnSubcategories || []).length > 0
+
+  const handleCityChange = (value: string | string[]) => {
+    const cityId = Array.isArray(value)
+      ? value[0]
+      : value
+
+    const city = MOCK_CITIES.find(
+      (item) => item.id === cityId,
+    )
+
+    setData({
+      city: city?.name || '',
+    })
+  }
 
   return (
     <main className={styles.regPage}>
@@ -163,9 +179,20 @@ export default function Step2() {
                   <BirthdayCalendar
                     label="Дата рождения"
                     value={parsedBirthday}
-                    onChange={(date) =>
-                      setData({ birthday: date ? date.toISOString() : undefined })
-                    }
+                    onChange={(date) => {
+                      if (!date) {
+                        setData({ birthday: undefined })
+                        return
+                      }
+
+                      const year = date.getFullYear()
+                      const month = String(date.getMonth() + 1).padStart(2, '0')
+                      const day = String(date.getDate()).padStart(2, '0')
+
+                      setData({
+                        birthday: `${day}-${month}-${year}`,
+                      })
+                    }}
                   />
                 </div>
                 <div className={styles.rowInputItem}>
@@ -189,7 +216,7 @@ export default function Step2() {
                   placeholder="Не указан"
                   options={cityOptions}
                   value={data.city || ''}
-                  onChange={(val) => setData({ city: val as string })}
+                  onChange={handleCityChange}
                 />
               </div>
 
