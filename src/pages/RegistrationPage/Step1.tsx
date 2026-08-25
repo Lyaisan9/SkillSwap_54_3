@@ -15,8 +15,8 @@ import CrossBlack from '@/assets/Icons/crossBlack.svg'
 import GoogleIcon from '@/assets/Icons/Google.svg'
 import AppleIcon from '@/assets/Icons/Apple.svg'
 import LightBulb from '@/assets/Illustrations/light-bulb.svg'
-
 import styles from './RegistrationCommon.module.css'
+import { isEmailRegistered } from '@/api/auth'
 
 interface RegStep1LocationState {
   from?: string
@@ -33,18 +33,24 @@ const RegStep1Schema = yup.object({
     .string()
     .required('Введите email')
     .email('Введите корректный email')
-    .test('is-unique', 'Этот email уже используется', async (value) => {
-      if (!value) return false
-      try {
-        const response = await fetch('/db/users.json')
-        const users = await response.json()
-        // Проверяем, есть ли пользователь с таким email
-        const exists = users.some((user: { email: string }) => user.email.toLowerCase() === value.toLowerCase())
-        return !exists // Если найден, возвращаем false (валидация не прошла)
-      } catch {
-        return true // В случае ошибки сети пропускаем проверку, чтобы не блокировать форму
-      }
-    }),
+    .test(
+      'is-unique',
+      'Этот email уже используется',
+      async (value) => {
+        if (!value) {
+          return false
+        }
+
+        try {
+          const exists = await isEmailRegistered(value)
+
+          return !exists
+        } catch {
+          return true
+        }
+      },
+    ),
+
   password: yup
     .string()
     .required('Введите пароль')
@@ -88,17 +94,15 @@ export default function Step1() {
   const showSuccessPasswordHint = !passwordErrorMsg && isPasswordValid
 
     // Обработка успешной отправки формы
-  const onSubmit = async (data: RegStep1FormData) => {
-    try {
-      // Сохраняем данные первого шага в localStorage через провайдер
-      setData({
-        email: data.email,
-        password: data.password,
-      } as any)
-      navigate(ROUTES.REGISTER_STEP_2, { state: location.state })
-    } catch {
-      // Обработка ошибки отправки
-    }
+  const onSubmit = async (formData: RegStep1FormData) => {
+    setData({
+      email: formData.email,
+      password: formData.password,
+    })
+
+    navigate(ROUTES.REGISTER_STEP_2, {
+      state: location.state,
+    })
   }
 
   // Блокируем кнопку, если идет отправка или если после первой попытки отправки есть ошибки

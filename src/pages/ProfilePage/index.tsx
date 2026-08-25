@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { getAuthUser } from '@/features/auth/model/authUtils'
+import { getRegisteredUser } from '@/api/auth'
 import { Header } from '@/widgets/Header'
 import { Footer } from '@/widgets/Footer/Footer'
 import { MOCK_CITIES, ROUTES } from '@/shared/lib/constants'
@@ -305,11 +306,22 @@ function ArrowDownIcon() {
 export default function ProfilePage() {
   const navigate = useNavigate()
   const authUser = getAuthUser()
+const registeredUser = authUser
+  ? getRegisteredUser(authUser.email)
+  : null
 
   const [profile, setProfile] = useState<ProfileData>({
-    ...DEFAULT_PROFILE,
-    name: authUser?.name || DEFAULT_PROFILE.name,
-    avatarUrl: authUser?.avatarUrl || DEFAULT_PROFILE.avatarUrl,
+    email: registeredUser?.email || authUser?.email || DEFAULT_PROFILE.email,
+    name: registeredUser?.name || authUser?.name || DEFAULT_PROFILE.name,
+    birthDate:
+      registeredUser?.dateOfBirth || DEFAULT_PROFILE.birthDate,
+    gender: registeredUser?.gender || DEFAULT_PROFILE.gender,
+    city: registeredUser?.city || DEFAULT_PROFILE.city,
+    about: registeredUser?.about || DEFAULT_PROFILE.about,
+    avatarUrl:
+      registeredUser?.avatarUrl ||
+      authUser?.avatarUrl ||
+      DEFAULT_PROFILE.avatarUrl,
   })
 
   const [initialProfile] = useState(profile)
