@@ -1,8 +1,10 @@
 import { useState, ChangeEvent, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAppDispatch } from '@/store/hooks'
 
+import { setUser } from '@/entities/auth/authSlice'
 import { getAuthUser, saveAuthUser } from '@/features/auth/model/authUtils'
-import { getRegisteredUser } from '@/api/auth'
+import { getRegisteredUser, updateRegisteredUser } from '@/api/auth'
 import { Header } from '@/widgets/Header'
 import { Footer } from '@/widgets/Footer/Footer'
 import { MOCK_CITIES, ROUTES } from '@/shared/lib/constants'
@@ -294,6 +296,7 @@ function ArrowDownIcon() {
 
 export default function ProfilePage() {
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const authUser = getAuthUser()
   const registeredUser = authUser
@@ -310,7 +313,7 @@ export default function ProfilePage() {
     avatarUrl: registeredUser?.avatarUrl || null,
   })
 
-  const [initialProfile] = useState(profile)
+  const [initialProfile, setInitialProfile] = useState(profile)
   const [showPasswordInput, setShowPasswordInput] = useState(false)
 
   useEffect(() => {
@@ -372,12 +375,22 @@ export default function ProfilePage() {
         return
       }
 
-      saveAuthUser({
+      const updatedData = {
         id: currentAuthUser.id,
         name: profile.name,
         email: profile.email,
         avatarUrl: profile.avatarUrl || null,
-      })
+        dateOfBirth: profile.birthDate,
+        gender: profile.gender,
+        city: profile.city,
+        about: profile.about,
+      }
+
+      const updatedAuthUser = saveAuthUser(updatedData)
+      updateRegisteredUser(updatedData)
+      dispatch(setUser(updatedAuthUser))
+      setInitialProfile({ ...profile })
+
     } catch (err) {
       console.error('Ошибка сохранения профиля:', err)
     }

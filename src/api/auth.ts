@@ -12,21 +12,6 @@ export interface StoredUser {
   wantsToLearn?: string[]
 }
 
-// Надо будет убрать после проверки
-const MOCK_DEFAULT_USER: StoredUser = {
-  id: 'user_001',
-  name: 'Александр',
-  email: 'test@yandex.ru',
-  password: 'password123',
-  avatarUrl: 'https://randomuser.me/api/portraits/men/1.jpg',
-  city: 'Москва',
-  gender: 'мужской',
-  dateOfBirth: '1992-04-15',
-  about: 'Привет! Люблю ритм, кофе по утрам и людей, которые не боятся пробовать новое.',
-  skills: ['skill_001'],
-  wantsToLearn: ['Английский', 'Резюме и собеседование', 'Личностное развитие'],
-}
-
 const REGISTERED_USERS_KEY = 'skillswap_registered_users'
 
 const getRegisteredUsers = (): StoredUser[] => {
@@ -34,14 +19,12 @@ const getRegisteredUsers = (): StoredUser[] => {
     const users = localStorage.getItem(REGISTERED_USERS_KEY)
 
     if (!users) {
-      return [MOCK_DEFAULT_USER]
-      // return [] - после того, как убирут мокового пользователя
+      return []
     }
 
     return JSON.parse(users) as StoredUser[]
   } catch {
-    return [MOCK_DEFAULT_USER]
-    // return [] - после того, как убирут мокового пользователя
+    return []
   }
 }
 
@@ -113,4 +96,25 @@ export const getRegisteredUser = (
         user.email.toLowerCase() === email.toLowerCase(),
     ) ?? null
   )
+}
+
+export const updateRegisteredUser = (
+  updatedUserData: Partial<StoredUser> & {id: string},
+): StoredUser => {
+  const users = getRegisteredUsers()
+  const userIndex= users.findIndex((user) => user.id === updatedUserData.id)
+
+  if(userIndex === -1) {
+    throw new Error('Пользователь не найден')
+  }
+
+  const updatedUser: StoredUser = {
+    ...users[userIndex],
+    ...updatedUserData,
+  }
+
+  users[userIndex] = updatedUser
+  saveRegisteredUsers(users)
+
+  return updatedUser
 }

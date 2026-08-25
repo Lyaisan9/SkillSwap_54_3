@@ -5,23 +5,13 @@ import {
 import type { RootState } from '@/store'
 import type { AuthUser } from '@/shared/types'
 
-// Моковый пользователь для теста
-const mockAuthUser: AuthUser = {
-  id: 'user_001',
-  name: 'Александр',
-  email: 'test@yandex.ru',
-  avatarUrl: 'https://randomuser.me/api/portraits/men/1.jpg',
-  token: 'mock_token_user_001',
-}
-
 interface AuthState {
   user: AuthUser | null
   isAuthChecked: boolean
 }
 
 const initialState: AuthState = {
-  user: mockAuthUser, // Авторизован сразу при запуске
-  // user: null,  - реализация без моковых данных
+  user: null,
   isAuthChecked: true,
 }
 
