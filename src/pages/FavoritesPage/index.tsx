@@ -1,7 +1,16 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { generatePath, Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { Header } from '@/widgets/Header'
 import { Footer } from '@/widgets/Footer/Footer'
+import { AuthPromptModal } from '@/widgets/ExchangeModals'
+import { UserCard } from '@/entities/user'
+import { mapTeachSkillsToCard, mapWantsToLearnToCard } from '@/entities/user/lib/mapSkillsToCard'
+import { useLikeActions } from '@/entities/like'
+import { fetchFavoriteProfiles, type FavoriteProfile } from '@/entities/like/api/fetchFavoriteProfiles'
+import { fetchCategories, type Category } from '@/api/categories'
+import { calculateAge } from '@/shared/lib/helpers'
+import { Spinner } from '@/shared/ui/Spinner'
 import { ROUTES } from '@/shared/lib/constants'
 
 import styles from './FavoritesPage.module.css'
@@ -167,6 +176,50 @@ export default function FavoritesPage() {
   const location = useLocation()
   const navigate = useNavigate()
 
+  const {
+    likedUserIds,
+    handleToggleFavorite,
+    isAuthPromptOpen,
+    closeAuthPrompt,
+    goToLogin,
+  } = useLikeActions()
+
+  const [profiles, setProfiles] = useState<FavoriteProfile[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadData() {
+      setIsLoading(true)
+      try {
+        const [favoriteProfiles, allCategories] = await Promise.all([
+          fetchFavoriteProfiles(likedUserIds),
+          fetchCategories(),
+        ])
+        if (!cancelled) {
+          setProfiles(favoriteProfiles)
+          setCategories(allCategories)
+        }
+      } catch (error) {
+        console.error('Не удалось загрузить избранное:', error)
+      } finally {
+        if (!cancelled) setIsLoading(false)
+      }
+    }
+
+    loadData()
+
+    return () => {
+      cancelled = true
+    }
+  }, [likedUserIds])
+
+  const skillsById = Object.fromEntries(
+    profiles.flatMap((profile) => profile.skills).map((skill) => [skill.id, skill]),
+  )
+
   return (
     <>
       <Header />
@@ -208,19 +261,56 @@ export default function FavoritesPage() {
           <section className={styles.content}>
             <h1 className={styles.title}>Избранное</h1>
 
-            <div className={styles.empty}>
-              <p className={styles.emptyTitle}>
-                В избранном пока ничего нет
-              </p>
+            {isLoading ? (
+              <div className={styles.empty}>
+                <Spinner />
+              </div>
+            ) : profiles.length === 0 ? (
+              <div className={styles.empty}>
+                <p className={styles.emptyTitle}>
+                  В избранном пока ничего нет
+                </p>
 
-              <p className={styles.emptyText}>
-                Здесь появятся навыки, которые вы добавите в
-                избранное.
-              </p>
-            </div>
+                <p className={styles.emptyText}>
+                  Здесь появятся навыки, которые вы добавите в
+                  избранное.
+                </p>
+
+                <Link to={ROUTES.HOME} className={styles.emptyLink}>
+                  Вернуться в каталог
+                </Link>
+              </div>
+            ) : (
+              <div className={styles.grid}>
+                {profiles.map((profile) => (
+                  <UserCard
+                    key={profile.id}
+                    id={profile.id}
+                    name={profile.name}
+                    city={profile.city}
+                    age={calculateAge(profile.dateOfBirth)}
+                    avatarUrl={profile.photo}
+                    canTeach={mapTeachSkillsToCard(
+                      profile.skills.map((skill) => skill.id),
+                      skillsById,
+                    )}
+                    wantsToLearn={mapWantsToLearnToCard(profile.wantsToLearn, categories)}
+                    isFavorite={likedUserIds.includes(profile.id)}
+                    onToggleFavorite={handleToggleFavorite}
+                    detailsHref={
+                      profile.skills[0]
+                        ? generatePath(ROUTES.SKILL, { id: profile.skills[0].id })
+                        : undefined
+                    }
+                  />
+                ))}
+              </div>
+            )}
           </section>
         </div>
       </main>
+
+      <AuthPromptModal isOpen={isAuthPromptOpen} onClose={closeAuthPrompt} onLogin={goToLogin} />
 
       <Footer />
     </>

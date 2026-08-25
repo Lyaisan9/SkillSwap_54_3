@@ -2,6 +2,7 @@ import { Provider } from 'react-redux'
 import { useEffect } from 'react'
 import { store } from '@/store'
 import { checkAuth } from '@/entities/auth/authSlice'
+import { fetchLikes } from '@/entities/like'
 import { supabase } from '@/shared/lib/supabaseClient'
 import type { ReactNode } from 'react'
 
@@ -12,9 +13,11 @@ interface StoreProviderProps {
 export function StoreProvider({ children }: StoreProviderProps) {
   useEffect(() => {
     store.dispatch(checkAuth())
+    store.dispatch(fetchLikes())
 
     const { data: listener } = supabase.auth.onAuthStateChange(() => {
       store.dispatch(checkAuth())
+      store.dispatch(fetchLikes())
     })
 
     return () => listener.subscription.unsubscribe()

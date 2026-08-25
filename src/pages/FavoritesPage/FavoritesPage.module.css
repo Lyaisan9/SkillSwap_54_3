@@ -95,3 +95,20 @@
   font-size: var(--font-size-base);
   line-height: var(--space-lg);
 }
+
+.emptyLink {
+  margin-top: var(--space-lg);
+  color: var(--color-text-link);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+}
+
+.emptyLink:hover {
+  color: var(--color-primary-pressed);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
