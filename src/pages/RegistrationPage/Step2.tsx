@@ -87,9 +87,19 @@ export default function Step2() {
     navigate('/register/step3')
   }
 
-  const parsedBirthday = data.birthday
-  ? new Date(`${data.birthday}T00:00:00`)
-  : null
+  const parsedBirthday = useMemo(() => {
+    if(!data.birthday) return null
+
+    const parts = data.birthday.split('.')
+    if(parts.length === 3) {
+      const [day, month, year] = parts.map(Number)
+      if(day && month && year) {
+        return new Date(year, month - 1, day)
+      }
+    }
+
+    return null
+  }, [data.birthday])
 
   // Валидация – используем данные из контекста
   const isValid =

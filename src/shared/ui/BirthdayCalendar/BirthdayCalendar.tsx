@@ -45,11 +45,12 @@ export const BirthdayCalendar = ({
 
   useEffect(() => {
     if (isOpen) {
+      setTempDate(value)
       inputRef.current?.focus()
     } else {
       inputRef.current?.blur()
     }
-  }, [isOpen, tempDate])
+  }, [isOpen, value])
   // Закрытие по клику вне и Esc
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -97,7 +98,7 @@ export const BirthdayCalendar = ({
           ref={inputRef}
           type="text"
           placeholder={placeholder}
-          value={value ? value.toLocaleDateString('ru-RU') : ''}
+          value={value && !isNaN(value.getTime()) ? value.toLocaleDateString('ru-RU') : ''}
           className={styles.inputText}
           onKeyDown={(e) => {
             if (e.key !== 'Escape' && e.key !== 'Enter') {
