@@ -12,7 +12,6 @@ import { registerUser } from '@/entities/auth/authSlice'
 import styles from './RegistrationCommon.module.css'
 import { ROUTES, MOCK_CITIES } from '@/shared/lib/constants'
 import { Logo } from '@/shared/ui/Logo'
-
 import schoolBoard from '@/assets/Illustrations/school-board.svg'
 import galleryAdd from '@/assets/Icons/gallery-add.svg'
 
@@ -134,10 +133,13 @@ export default function Step3() {
 
   // Валидация: Название, минимум 1 категория, минимум 1 подкатегория и описание
   const isValid =
-    data.skillName &&
+    Boolean(data.email) &&
+    Boolean(data.password) &&
+    Boolean(data.name) &&
+    Boolean(data.skillName) &&
     (data.skillCategories || []).length > 0 &&
     (data.skillSubcategories || []).length > 0 &&
-    data.skillDescription
+    Boolean(data.skillDescription)
 
   return (
     <main className={styles.regPage}>

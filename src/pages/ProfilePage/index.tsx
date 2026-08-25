@@ -308,8 +308,12 @@ export default function ProfilePage() {
   const authUser = useAppSelector(selectCurrentUser)
 
   const [profile, setProfile] = useState<ProfileData>({
-    ...DEFAULT_PROFILE,
+    email: authUser?.email || DEFAULT_PROFILE.email,
     name: authUser?.name || DEFAULT_PROFILE.name,
+    birthDate: authUser?.dateOfBirth || DEFAULT_PROFILE.birthDate,
+    gender: authUser?.gender || DEFAULT_PROFILE.gender,
+    city: authUser?.city || DEFAULT_PROFILE.city,
+    about: authUser?.about || DEFAULT_PROFILE.about,
     avatarUrl: authUser?.avatarUrl || DEFAULT_PROFILE.avatarUrl,
   })
 
