@@ -1,4 +1,4 @@
-import { useState, ChangeEvent, useRef, useEffect } from 'react'
+import { useState, ChangeEvent, useRef, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAppDispatch } from '@/store/hooks'
 
@@ -8,6 +8,7 @@ import { getRegisteredUser, updateRegisteredUser } from '@/api/auth'
 import { Header } from '@/widgets/Header'
 import { Footer } from '@/widgets/Footer/Footer'
 import { MOCK_CITIES, ROUTES } from '@/shared/lib/constants'
+import { BirthdayCalendar } from '@/shared/ui/BirthdayCalendar/BirthdayCalendar'
 
 import styles from './ProfilePage.module.css'
 
@@ -52,22 +53,8 @@ const MENU_ITEMS: MenuItem[] = [
 function MenuIcon({ type }: { type: MenuItem['icon'] }) {
   if (type === 'requests') {
     return (
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect
-          x="4"
-          y="5"
-          width="16"
-          height="14"
-          rx="4"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4" y="5" width="16" height="14" rx="4" stroke="currentColor" strokeWidth="1.5" />
         <path
           d="M7.5 9.5L12 13L16.5 9.5"
           stroke="currentColor"
@@ -81,13 +68,7 @@ function MenuIcon({ type }: { type: MenuItem['icon'] }) {
 
   if (type === 'exchange') {
     return (
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        aria-hidden="true"
-      >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect
           x="3.5"
           y="4.5"
@@ -103,25 +84,14 @@ function MenuIcon({ type }: { type: MenuItem['icon'] }) {
           strokeWidth="1.5"
           strokeLinecap="round"
         />
-        <path
-          d="M8 18.5L10 21"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
+        <path d="M8 18.5L10 21" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     )
   }
 
   if (type === 'favorites') {
     return (
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        aria-hidden="true"
-      >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
           d="M20.84 8.61C20.84 5.95 18.68 4 16.03 4C14.48 4 13.12 4.73 12.25 5.84C11.38 4.73 10.02 4 8.47 4C5.82 4 3.66 5.95 3.66 8.61C3.66 13.05 8.29 16.1 12.25 19C16.21 16.1 20.84 13.05 20.84 8.61Z"
           stroke="currentColor"
@@ -133,41 +103,29 @@ function MenuIcon({ type }: { type: MenuItem['icon'] }) {
   }
 
   if (type === 'skills') {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path
-        d="M6.09 14.998C5.70066 14.118 5.49969 13.1663 5.5 12.204C5.5 8.49905 8.41 5.49805 12 5.49805C15.59 5.49805 18.5 8.50005 18.5 12.204C18.5003 13.1663 18.2993 14.118 17.91 14.998M12 1.99805V2.99805M22 11.998H21M3 11.998H2M19.07 4.92705L18.363 5.63405M5.637 5.63505L4.93 4.92805M14.517 19.305C15.527 18.978 15.933 18.053 16.047 17.123C16.081 16.845 15.852 16.614 15.572 16.614H8.477C8.40862 16.613 8.3408 16.6264 8.278 16.6535C8.21521 16.6806 8.15888 16.7207 8.11275 16.7712C8.06662 16.8216 8.03173 16.8813 8.0104 16.9463C7.98906 17.0113 7.98177 17.08 7.989 17.148C8.101 18.076 8.383 18.754 9.453 19.304M14.517 19.305L9.453 19.304M14.517 19.305C14.396 21.25 13.834 22.02 12.007 21.998C10.053 22.034 9.603 21.081 9.453 19.304"
-        stroke="var(--color-text)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
+    return (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path
+          d="M6.09 14.998C5.70066 14.118 5.49969 13.1663 5.5 12.204C5.5 8.49905 8.41 5.49805 12 5.49805C15.59 5.49805 18.5 8.50005 18.5 12.204C18.5003 13.1663 18.2993 14.118 17.91 14.998M12 1.99805V2.99805M22 11.998H21M3 11.998H2M19.07 4.92705L18.363 5.63405M5.637 5.63505L4.93 4.92805M14.517 19.305C15.527 18.978 15.933 18.053 16.047 17.123C16.081 16.845 15.852 16.614 15.572 16.614H8.477C8.40862 16.613 8.3408 16.6264 8.278 16.6535C8.21521 16.6806 8.15888 16.7207 8.11275 16.7712C8.06662 16.8216 8.03173 16.8813 8.0104 16.9463C7.98906 17.0113 7.98177 17.08 7.989 17.148C8.101 18.076 8.383 18.754 9.453 19.304M14.517 19.305L9.453 19.304M14.517 19.305C14.396 21.25 13.834 22.02 12.007 21.998C10.053 22.034 9.603 21.081 9.453 19.304"
+          stroke="var(--color-text)"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    )
+  }
 
   return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle
-        cx="12"
-        cy="8"
-        r="3.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.5" />
       <path
         d="M5 20C5.7 16.45 8.1 14.5 12 14.5C15.9 14.5 18.3 16.45 19 20"
         stroke="currentColor"
@@ -218,71 +176,21 @@ function EditIcon() {
 
 function PencilIcon() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M4 20L8.5 19L19 8.5C19.8 7.7 19.8 6.4 19 5.6L18.4 5C17.6 4.2 16.3 4.2 15.5 5L5 15.5L4 20Z"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      <path
-        d="M13.5 7L17 10.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-    </svg>
-  )
-}
-
-function CalendarIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="4"
-        y="5"
-        width="16"
-        height="15"
-        rx="3"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M8 3.5V7M16 3.5V7M4 9H20"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M8 12H8.01M12 12H12.01M16 12H16.01M8 16H8.01M12 16H12.01"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+      <path d="M13.5 7L17 10.5" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   )
 }
 
 function ArrowDownIcon() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M6 9L12 15L18 9"
         stroke="currentColor"
@@ -299,9 +207,7 @@ export default function ProfilePage() {
   const dispatch = useAppDispatch()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const authUser = getAuthUser()
-  const registeredUser = authUser
-    ? getRegisteredUser(authUser.email)
-    : null
+  const registeredUser = authUser ? getRegisteredUser(authUser.email) : null
 
   const [profile, setProfile] = useState<ProfileData>({
     email: registeredUser?.email || '',
@@ -317,10 +223,23 @@ export default function ProfilePage() {
   const [showPasswordInput, setShowPasswordInput] = useState(false)
 
   useEffect(() => {
-    if(!authUser || !registeredUser) {
-      navigate(ROUTES.LOGIN, {replace: true})
+    if (!authUser || !registeredUser) {
+      navigate(ROUTES.LOGIN, { replace: true })
     }
   }, [authUser, registeredUser, navigate])
+
+  const profileDateObject = useMemo(() => {
+    if (!profile.birthDate) return null
+    const parts = profile.birthDate.split('-')
+    if (parts.length !== 3) return null
+
+    const year = Number(parts[0])
+    const month = Number(parts[1]) - 1
+    const day = Number(parts[2])
+
+    const date = new Date(year, month, day)
+    return isNaN(date.getTime()) ? null : date
+  }, [profile.birthDate])
 
   const isChanged =
     profile.email !== initialProfile.email ||
@@ -330,10 +249,7 @@ export default function ProfilePage() {
     profile.about !== initialProfile.about ||
     profile.avatarUrl !== initialProfile.avatarUrl
 
-  const handleChange = (
-    field: keyof ProfileData,
-    value: string,
-  ) => {
+  const handleChange = (field: keyof ProfileData, value: string) => {
     setProfile((current) => ({
       ...current,
       [field]: value,
@@ -347,7 +263,7 @@ export default function ProfilePage() {
   const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
 
-    if(!file) return
+    if (!file) return
 
     const reader = new FileReader()
 
@@ -370,7 +286,7 @@ export default function ProfilePage() {
 
     try {
       const currentAuthUser = getAuthUser()
-      if(!currentAuthUser) {
+      if (!currentAuthUser) {
         console.error('Пользователь не авторизован')
         return
       }
@@ -390,13 +306,12 @@ export default function ProfilePage() {
       updateRegisteredUser(updatedData)
       dispatch(setUser(updatedAuthUser))
       setInitialProfile({ ...profile })
-
     } catch (err) {
       console.error('Ошибка сохранения профиля:', err)
     }
   }
 
-  if(!authUser || !registeredUser) {
+  if (!authUser || !registeredUser) {
     return null
   }
 
@@ -412,9 +327,7 @@ export default function ProfilePage() {
                 <button
                   key={item.label}
                   type="button"
-                  className={`${styles.menuItem} ${
-                    item.icon === 'profile' ? styles.active : ''
-                  }`}
+                  className={`${styles.menuItem} ${item.icon === 'profile' ? styles.active : ''}`}
                   onClick={() => {
                     if (item.icon === 'favorites') {
                       navigate(ROUTES.FAVORITES)
@@ -438,9 +351,7 @@ export default function ProfilePage() {
                     id="email"
                     type="email"
                     value={profile.email}
-                    onChange={(event) =>
-                      handleChange('email', event.target.value)
-                    }
+                    onChange={(event) => handleChange('email', event.target.value)}
                   />
 
                   <span className={styles.inputIcon}>
@@ -462,11 +373,7 @@ export default function ProfilePage() {
                   <label htmlFor="password">Новый пароль</label>
 
                   <div className={styles.inputWrapper}>
-                    <input
-                      id="password"
-                      type="password"
-                      placeholder="Введите новый пароль"
-                    />
+                    <input id="password" type="password" placeholder="Введите новый пароль" />
                   </div>
                 </div>
               )}
@@ -479,9 +386,7 @@ export default function ProfilePage() {
                     id="name"
                     type="text"
                     value={profile.name}
-                    onChange={(event) =>
-                      handleChange('name', event.target.value)
-                    }
+                    onChange={(event) => handleChange('name', event.target.value)}
                   />
 
                   <span className={styles.inputIcon}>
@@ -492,34 +397,29 @@ export default function ProfilePage() {
 
               <div className={styles.row}>
                 <div className={styles.field}>
-                  <label htmlFor="birthDate">Дата рождения</label>
-
-                  <div className={styles.inputWrapper}>
-                    <input
-                      id="birthDate"
-                      type="text"
-                      value={profile.birthDate}
-                      onChange={(event) =>
-                        handleChange('birthDate', event.target.value)
+                  <label htmlFor="gender">Дата рождения</label>
+                  <BirthdayCalendar
+                    value={profileDateObject} // Передаем подготовленный объект даты
+                    onChange={(date) => {
+                      if (!date) {
+                        handleChange('birthDate', '')
+                        return
                       }
-                    />
+                      // Превращаем обратно в строку ГГГГ-ММ-ДД
+                      const year = date.getFullYear()
+                      const month = String(date.getMonth() + 1).padStart(2, '0')
+                      const day = String(date.getDate()).padStart(2, '0')
 
-                    <span className={styles.inputIcon}>
-                      <CalendarIcon />
-                    </span>
-                  </div>
+                      handleChange('birthDate', `${year}-${month}-${day}`)
+                    }}
+                  />
                 </div>
 
                 <div className={styles.field}>
                   <label htmlFor="gender">Пол</label>
 
                   <div className={styles.inputWrapper}>
-                    <input
-                      id="gender"
-                      type="text"
-                      value={profile.gender}
-                      readOnly
-                    />
+                    <input id="gender" type="text" value={profile.gender} readOnly />
 
                     <span className={styles.inputIcon}>
                       <ArrowDownIcon />
@@ -535,15 +435,10 @@ export default function ProfilePage() {
                   <select
                     id="city"
                     value={profile.city}
-                    onChange={(event) =>
-                      handleChange('city', event.target.value)
-                    }
+                    onChange={(event) => handleChange('city', event.target.value)}
                   >
                     {MOCK_CITIES.map((city) => (
-                      <option
-                        key={city.id}
-                        value={city.name}
-                      >
+                      <option key={city.id} value={city.name}>
                         {city.name}
                       </option>
                     ))}
@@ -558,15 +453,11 @@ export default function ProfilePage() {
               <div className={styles.field}>
                 <label htmlFor="about">О себе</label>
 
-                <div
-                  className={`${styles.inputWrapper} ${styles.aboutWrapper}`}
-                >
+                <div className={`${styles.inputWrapper} ${styles.aboutWrapper}`}>
                   <textarea
                     id="about"
                     value={profile.about}
-                    onChange={(event) =>
-                      handleChange('about', event.target.value)
-                    }
+                    onChange={(event) => handleChange('about', event.target.value)}
                   />
 
                   <span className={styles.inputIcon}>
@@ -577,9 +468,7 @@ export default function ProfilePage() {
 
               <button
                 type="button"
-                className={`${styles.saveButton} ${
-                  isChanged ? styles.saveButtonActive : ''
-                }`}
+                className={`${styles.saveButton} ${isChanged ? styles.saveButtonActive : ''}`}
                 disabled={!isChanged}
                 onClick={handleSave}
               >
@@ -590,11 +479,7 @@ export default function ProfilePage() {
             <div className={styles.avatarColumn}>
               <div className={styles.avatarWrapper}>
                 {profile.avatarUrl ? (
-                  <img
-                    className={styles.avatar}
-                    src={profile.avatarUrl}
-                    alt={profile.name}
-                  />
+                  <img className={styles.avatar} src={profile.avatarUrl} alt={profile.name} />
                 ) : (
                   <span className={styles.avatarPlaceholder}>
                     {profile.name.charAt(0).toUpperCase()}
@@ -614,7 +499,7 @@ export default function ProfilePage() {
                   type="file"
                   accept="image/*"
                   onChange={handleAvatarChange}
-                  style={{display: 'none'}}
+                  style={{ display: 'none' }}
                   aria-hidden="true"
                 />
               </div>

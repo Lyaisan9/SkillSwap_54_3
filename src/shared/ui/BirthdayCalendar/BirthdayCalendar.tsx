@@ -8,7 +8,7 @@ import { Button } from '@/shared/ui/Button/Button'
 
 interface BirthdayCalendarProps {
   label?: string
-  value: Date | null
+  value: Date | string | null
   onChange: (date: Date | null) => void
   placeholder?: string
 }
@@ -30,6 +30,17 @@ const monthsRu = [
 
 const currentYear = new Date().getFullYear()
 const yearsRange = Array.from({ length: 100 }, (_, i) => currentYear - i)
+
+// Вспомогательная функция для безопасного преобразования в Date
+const toValidDate = (val: Date | string | null | undefined): Date | null => {
+  if (val instanceof Date && !isNaN(val.getTime())) return val
+  if (typeof val === 'string' && val.trim() !== '') {
+    const parsed = new Date(val)
+    return isNaN(parsed.getTime()) ? null : parsed
+  }
+  return null
+}
+
 export const BirthdayCalendar = ({
   label,
   value,
@@ -38,10 +49,12 @@ export const BirthdayCalendar = ({
 }: BirthdayCalendarProps) => {
   const id = useId()
   const [isOpen, setIsOpen] = useState(false)
-  const [tempDate, setTempDate] = useState<Date | null>(value)
+  // const [tempDate, setTempDate] = useState<Date | null>(value)
 
   const wrapperRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  // Инициализируем через безопасную функцию
+  const [tempDate, setTempDate] = useState<Date | null>(() => toValidDate(value))
 
   useEffect(() => {
     if (isOpen) {
@@ -72,7 +85,7 @@ export const BirthdayCalendar = ({
   }, [isOpen])
 
   const handleCancel = () => {
-    setTempDate(value) // Возвращаем старую дату
+    setTempDate(toValidDate(value)) // Безопасно возвращаем старую дату
     setIsOpen(false)
   }
 
@@ -80,6 +93,7 @@ export const BirthdayCalendar = ({
     onChange(tempDate) // Записываем выбранную
     setIsOpen(false)
   }
+  const displayValue = toValidDate(value)
 
   return (
     <div className={styles.wrapper} ref={wrapperRef}>
@@ -97,7 +111,7 @@ export const BirthdayCalendar = ({
           ref={inputRef}
           type="text"
           placeholder={placeholder}
-          value={value ? value.toLocaleDateString('ru-RU') : ''}
+          value={displayValue ? displayValue.toLocaleDateString('ru-RU') : ''}
           className={styles.inputText}
           onKeyDown={(e) => {
             if (e.key !== 'Escape' && e.key !== 'Enter') {
