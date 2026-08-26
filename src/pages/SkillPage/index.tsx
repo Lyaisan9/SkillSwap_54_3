@@ -27,6 +27,7 @@ export default function SkillPage() {
     categories,
     skillsById,
     author,
+    similarUsers,
     skillForCard,
     isLoading,
 
@@ -171,6 +172,34 @@ export default function SkillPage() {
             <h2 className={styles.similarTitle}>
               Похожие предложения
             </h2>
+
+            {similarUsers.length > 0 ? (
+              <div className={styles.similarList}>
+                {similarUsers.map((user) => (
+                  <UserCard
+                    key={user.id}
+                    id={user.id}
+                    name={user.name}
+                    city={user.city}
+                    age={calculateAge(user.dateOfBirth)}
+                    avatarUrl={user.photo}
+                    avatarSize="large"
+                    canTeach={mapTeachSkillsToCard(
+                      user.skills,
+                      skillsById,
+                    )}
+                    wantsToLearn={mapWantsToLearnToCard(
+                      user.wantsToLearn,
+                      categories,
+                    )}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className={styles.similarEmpty}>
+                Похожих предложений пока нет
+              </p>
+            )}
           </section>
         </div>
       </main>
