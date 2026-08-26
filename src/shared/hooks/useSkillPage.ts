@@ -120,6 +120,31 @@ export const useSkillPage = () => {
     [users, skill],
   );
 
+  const similarUsers = useMemo(() => {
+    if (!skill) return [];
+
+    const similarAuthorIds = [
+      ...new Set(
+        skills
+          .filter(
+            (item) =>
+              item.subcategory === skill.subcategory &&
+              item.authorId !== skill.authorId,
+          )
+          .map((item) => item.authorId),
+      ),
+    ];
+
+    return similarAuthorIds
+      .map((authorId) =>
+        users.find((user) => user.id === authorId),
+      )
+      .filter(
+        (user): user is SkillPageUser => Boolean(user),
+      )
+      .slice(0, 4);
+  }, [skill, skills, users]);
+
   const categoryName = useMemo(
     () =>
       categories.find(
@@ -218,6 +243,7 @@ export const useSkillPage = () => {
     isLoading,
 
     author,
+    similarUsers,
     skillsById,
     categoryName,
     skillForCard,
