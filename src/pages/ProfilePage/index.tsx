@@ -8,6 +8,7 @@ import { getRegisteredUser, updateRegisteredUser } from '@/api/auth'
 import { Header } from '@/widgets/Header'
 import { Footer } from '@/widgets/Footer/Footer'
 import { MOCK_CITIES, ROUTES } from '@/shared/lib/constants'
+import { RequestsPanel } from './RequestsPanel'
 import { BirthdayCalendar } from '@/shared/ui/BirthdayCalendar/BirthdayCalendar'
 
 import styles from './ProfilePage.module.css'
@@ -221,6 +222,7 @@ export default function ProfilePage() {
 
   const [initialProfile, setInitialProfile] = useState(profile)
   const [showPasswordInput, setShowPasswordInput] = useState(false)
+  const [activeTab, setActiveTab] = useState<'profile' | 'requests'>('profile')
 
   useEffect(() => {
     if (!authUser || !registeredUser) {
@@ -327,10 +329,17 @@ export default function ProfilePage() {
                 <button
                   key={item.label}
                   type="button"
-                  className={`${styles.menuItem} ${item.icon === 'profile' ? styles.active : ''}`}
+                  className={`${styles.menuItem} ${
+                    item.icon === activeTab ? styles.active : ''
+                  }`}
                   onClick={() => {
                     if (item.icon === 'favorites') {
                       navigate(ROUTES.FAVORITES)
+                      return
+                    }
+
+                    if (item.icon === 'requests' || item.icon === 'profile') {
+                      setActiveTab(item.icon)
                     }
                   }}
                 >
@@ -341,6 +350,9 @@ export default function ProfilePage() {
             </nav>
           </aside>
 
+          {activeTab === 'requests' ? (
+            <RequestsPanel />
+          ) : (
           <section className={styles.profileCard}>
             <div className={styles.form}>
               <div className={styles.field}>
@@ -505,6 +517,7 @@ export default function ProfilePage() {
               </div>
             </div>
           </section>
+          )}
         </div>
       </main>
 

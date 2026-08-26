@@ -1,0 +1,93 @@
+.panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl, 32px);
+  padding: 40px;
+  box-sizing: border-box;
+  background: var(--color-bg-secondary);
+  border-radius: var(--space-md);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: Jost, sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.emptyState {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requestCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid #d9ddd3;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg, #fff);
+}
+
+.requestInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.requestSkill {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.requestMeta {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.requestActions {
+  display: flex;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.status {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: var(--radius-lg);
+  background: #e4e8df;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.statusAccepted {
+  background: #dceac3;
+  color: var(--color-text);
+}
+
+.statusRejected {
+  background: #f3d9d9;
+  color: #8a3a3a;
+}
