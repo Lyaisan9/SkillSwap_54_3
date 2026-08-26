@@ -20,7 +20,7 @@ import {
 
 import { useLocalStorage } from '@/shared/hooks/useLocalStorage'
 import { calculateAge } from '@/shared/lib/helpers'
-import { ROUTES } from '@/shared/lib/constants'
+import { ROUTES, LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 import { Button } from '@/shared/ui/Button'
 
 import type {
@@ -194,7 +194,7 @@ export default function FavoritesPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>(
-    'favoriteIds',
+    LOCAL_STORAGE_KEYS.FAVORITES,
     [],
   )
 

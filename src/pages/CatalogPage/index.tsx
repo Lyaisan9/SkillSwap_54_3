@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchQuery } from '@/shared/hooks/useSearchQuery'
 import { useLocalStorage } from '@/shared/hooks/useLocalStorage'
+import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 
 import { fetchSkills } from '@/api/skills'
 import {
@@ -54,7 +55,7 @@ export default function CatalogPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(false)
   const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>(
-    'favoriteIds',
+    LOCAL_STORAGE_KEYS.FAVORITES,
     [],
   )
   const handleToggleFavorite = (id: string) => {
