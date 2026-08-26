@@ -95,3 +95,14 @@
   font-size: var(--font-size-base);
   line-height: var(--space-lg);
 }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+.catalogButton {
+  width: 220px;
+  margin-top: var(--space-lg);
+}

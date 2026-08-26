@@ -1,8 +1,35 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import {
+  generatePath,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
+
+import { fetchUsers } from '@/api/users'
+import { fetchSkills } from '@/api/skills'
+import {
+  fetchCategories,
+  type Category,
+} from '@/api/categories'
+
+import { UserCard } from '@/entities/user'
+import {
+  mapTeachSkillsToCard,
+  mapWantsToLearnToCard,
+} from '@/entities/user/lib/mapSkillsToCard'
+
+import { useLocalStorage } from '@/shared/hooks/useLocalStorage'
+import { calculateAge } from '@/shared/lib/helpers'
+import { ROUTES, LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
+import { Button } from '@/shared/ui/Button'
+
+import type {
+  HomeSkill,
+  HomeUser,
+} from '@/widgets/HomeSections/lib/types'
 
 import { Header } from '@/widgets/Header'
 import { Footer } from '@/widgets/Footer/Footer'
-import { ROUTES } from '@/shared/lib/constants'
 
 import styles from './FavoritesPage.module.css'
 
@@ -166,6 +193,67 @@ function MenuIcon({ type }: { type: MenuItem['icon'] }) {
 export default function FavoritesPage() {
   const location = useLocation()
   const navigate = useNavigate()
+  const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>(
+    LOCAL_STORAGE_KEYS.FAVORITES,
+    [],
+  )
+
+  const [users, setUsers] = useState<HomeUser[]>([])
+  const [skills, setSkills] = useState<HomeSkill[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
+
+  const handleToggleFavorite = (id: string) => {
+    setFavoriteIds((currentIds) =>
+      currentIds.includes(id)
+        ? currentIds.filter((favoriteId) => favoriteId !== id)
+        : [...currentIds, id],
+    )
+  }
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadData() {
+      try {
+        const [
+          rawUsers,
+          rawSkills,
+          rawCategories,
+        ] = await Promise.all([
+          fetchUsers(),
+          fetchSkills(),
+          fetchCategories(),
+        ])
+
+        if (cancelled) {
+          return
+        }
+
+        setUsers(rawUsers as unknown as HomeUser[])
+        setSkills(rawSkills as unknown as HomeSkill[])
+        setCategories(rawCategories)
+      } catch (error) {
+        console.error(
+          'Не удалось загрузить данные избранного:',
+          error,
+        )
+      }
+    }
+
+    loadData()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const favoriteUsers = users.filter((user) =>
+    favoriteIds.includes(user.id),
+  )
+
+  const skillsById = Object.fromEntries(
+    skills.map((skill) => [skill.id, skill]),
+  )
 
   return (
     <>
@@ -208,16 +296,52 @@ export default function FavoritesPage() {
           <section className={styles.content}>
             <h1 className={styles.title}>Избранное</h1>
 
-            <div className={styles.empty}>
-              <p className={styles.emptyTitle}>
-                В избранном пока ничего нет
-              </p>
-
-              <p className={styles.emptyText}>
-                Здесь появятся навыки, которые вы добавите в
-                избранное.
-              </p>
+            {favoriteUsers.length === 0 ? (
+              <div className={styles.empty}>
+                <p className={styles.emptyTitle}>
+                  В избранном пока ничего нет
+                </p>
+                <p className={styles.emptyText}>
+                  Здесь появятся навыки, которые вы добавите в избранное.
+                </p>
+                <Button
+                  className={styles.catalogButton}
+                  onClick={() => navigate(ROUTES.HOME)}
+                >
+                    Вернуться в каталог
+                </Button>
+              </div>
+            ) : (
+              <div className={styles.grid}>
+                {favoriteUsers.map((user) => (
+                  <UserCard
+                    key={user.id}
+                    id={user.id}
+                    name={user.name}
+                    city={user.city}
+                    age={calculateAge(user.dateOfBirth)}
+                    avatarUrl={user.photo}
+                    isFavorite
+                    onToggleFavorite={handleToggleFavorite}
+                    canTeach={mapTeachSkillsToCard(
+                      user.skills,
+                      skillsById,
+                  )}
+                    wantsToLearn={mapWantsToLearnToCard(
+                      user.wantsToLearn,
+                      categories,
+                  )}
+                  detailsHref={
+                    user.skills[0]
+                      ? generatePath(ROUTES.SKILL, {
+                        id: user.skills[0],
+                        })
+                      : undefined
+                  }
+                />
+              ))}
             </div>
+          )}
           </section>
         </div>
       </main>

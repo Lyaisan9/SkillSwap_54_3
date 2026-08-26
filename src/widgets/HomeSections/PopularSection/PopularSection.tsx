@@ -44,6 +44,8 @@ interface PopularSectionProps {
   users: HomeUser[]
   skills: HomeSkill[]
   categories: Category[]
+  favoriteIds: string[]
+  onToggleFavorite: (id: string) => void
 }
 
 export function PopularSection({
@@ -51,6 +53,8 @@ export function PopularSection({
   users,
   skills,
   categories,
+  favoriteIds,
+  onToggleFavorite,
 }: PopularSectionProps) {
   const skillsById = Object.fromEntries(
     skills.map((skill) => [skill.id, skill]),
@@ -85,6 +89,8 @@ export function PopularSection({
             city={user.city}
             age={calculateAge(user.dateOfBirth)}
             avatarUrl={user.photo}
+            isFavorite={favoriteIds.includes(user.id)}
+            onToggleFavorite={onToggleFavorite}
             canTeach={mapTeachSkillsToCard(
               user.skills,
               skillsById,

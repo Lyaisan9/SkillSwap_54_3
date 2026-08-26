@@ -44,6 +44,8 @@ interface NewSectionProps {
   users: HomeUser[]
   skills: HomeSkill[]
   categories: Category[]
+  favoriteIds: string[]
+  onToggleFavorite: (id: string) => void
 }
 
 export function NewSection({
@@ -51,6 +53,8 @@ export function NewSection({
   users,
   skills,
   categories,
+  favoriteIds,
+  onToggleFavorite,
 }: NewSectionProps) {
   const skillsById = Object.fromEntries(
     skills.map((skill) => [skill.id, skill]),
@@ -87,6 +91,8 @@ export function NewSection({
             city={user.city}
             age={calculateAge(user.dateOfBirth)}
             avatarUrl={user.photo}
+            isFavorite={favoriteIds.includes(user.id)}
+            onToggleFavorite={onToggleFavorite}
             canTeach={mapTeachSkillsToCard(
               user.skills,
               skillsById,
