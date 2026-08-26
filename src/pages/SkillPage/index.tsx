@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 
 import { fetchSkillById, fetchSkills } from "@/api/skills";
 import { fetchUsers } from "@/api/users";
@@ -19,13 +19,14 @@ import { Like } from "@/shared/ui/Like";
 import { Modal } from "@/shared/ui/Modal";
 import { ClockIcon } from "@/entities/user/ui/UserCard/icons";
 import { useLocalStorage } from "@/shared/hooks/useLocalStorage";
-import { LOCAL_STORAGE_KEYS } from "@/shared/lib/constants";
+import { LOCAL_STORAGE_KEYS, ROUTES } from "@/shared/lib/constants";
 import { getAuthUser } from "@/features/auth/model/authUtils";
 import {
   createSwapRequest,
   findActiveRequest,
 } from "@/entities/request/lib/requestUtils";
 import type { SwapRequest } from "@/shared/types";
+import { AuthPromptModal } from "@/widgets/ExchangeModals";
 
 import shareIcon from "@/assets/Icons/share.svg";
 import moreIcon from "@/assets/Icons/more-square.svg";
@@ -64,6 +65,8 @@ interface SkillPageUser {
 
 export default function SkillPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [skill, setSkill] = useState<SkillPageSkill | null>(null);
   const [skills, setSkills] = useState<SkillPageSkill[]>([]);
@@ -71,6 +74,7 @@ export default function SkillPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
+  const [isAuthPromptOpen, setIsAuthPromptOpen] = useState(false);
   const [favorites, setFavorites] = useLocalStorage<string[]>(
     LOCAL_STORAGE_KEYS.FAVORITES,
     [],
@@ -263,7 +267,11 @@ export default function SkillPage() {
                     <Button
                       variant="primary"
                       onClick={() => {
-                        if (authUser) setIsExchangeModalOpen(true);
+                        if (authUser) {
+                          setIsExchangeModalOpen(true);
+                        } else {
+                          setIsAuthPromptOpen(true);
+                        }
                       }}
                     >
                       Предложить обмен
@@ -321,6 +329,15 @@ export default function SkillPage() {
           </div>
         </Modal>
       )}
+
+      <AuthPromptModal
+        isOpen={isAuthPromptOpen}
+        onClose={() => setIsAuthPromptOpen(false)}
+        onLogin={() => {
+          setIsAuthPromptOpen(false);
+          navigate(ROUTES.LOGIN, { state: { from: location.pathname } });
+        }}
+      />
 
       <Footer />
     </>
