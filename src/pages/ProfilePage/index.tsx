@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, ChangeEvent, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAppDispatch } from '@/store/hooks'
 
-import { getAuthUser } from '@/features/auth/model/authUtils'
-import { getRegisteredUser } from '@/api/auth'
+import { setUser } from '@/entities/auth/authSlice'
+import { getAuthUser, saveAuthUser } from '@/features/auth/model/authUtils'
+import { getRegisteredUser, updateRegisteredUser } from '@/api/auth'
 import { Header } from '@/widgets/Header'
 import { Footer } from '@/widgets/Footer/Footer'
 import { MOCK_CITIES, ROUTES } from '@/shared/lib/constants'
@@ -16,18 +18,7 @@ type ProfileData = {
   gender: string
   city: string
   about: string
-  avatarUrl?: string
-}
-
-const DEFAULT_PROFILE: ProfileData = {
-  email: 'Mariia@gmail.com',
-  name: 'Мария',
-  birthDate: '28.10.1995',
-  gender: 'Женский',
-  city: 'Москва',
-  about:
-    'Люблю учиться новому, особенно если это можно делать за чаем и в пижаме. Всегда готова пообщаться и обменяться чем-то интересным!',
-  avatarUrl: 'https://randomuser.me/api/portraits/women/3.jpg',
+  avatarUrl?: string | null
 }
 
 type MenuItem = {
@@ -305,27 +296,31 @@ function ArrowDownIcon() {
 
 export default function ProfilePage() {
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const authUser = getAuthUser()
-const registeredUser = authUser
-  ? getRegisteredUser(authUser.email)
-  : null
+  const registeredUser = authUser
+    ? getRegisteredUser(authUser.email)
+    : null
 
   const [profile, setProfile] = useState<ProfileData>({
-    email: registeredUser?.email || authUser?.email || DEFAULT_PROFILE.email,
-    name: registeredUser?.name || authUser?.name || DEFAULT_PROFILE.name,
-    birthDate:
-      registeredUser?.dateOfBirth || DEFAULT_PROFILE.birthDate,
-    gender: registeredUser?.gender || DEFAULT_PROFILE.gender,
-    city: registeredUser?.city || DEFAULT_PROFILE.city,
-    about: registeredUser?.about || DEFAULT_PROFILE.about,
-    avatarUrl:
-      registeredUser?.avatarUrl ||
-      authUser?.avatarUrl ||
-      DEFAULT_PROFILE.avatarUrl,
+    email: registeredUser?.email || '',
+    name: registeredUser?.name || '',
+    birthDate: registeredUser?.dateOfBirth || '',
+    gender: registeredUser?.gender || '',
+    city: registeredUser?.city || '',
+    about: registeredUser?.about || '',
+    avatarUrl: registeredUser?.avatarUrl || null,
   })
 
-  const [initialProfile] = useState(profile)
+  const [initialProfile, setInitialProfile] = useState(profile)
   const [showPasswordInput, setShowPasswordInput] = useState(false)
+
+  useEffect(() => {
+    if(!authUser || !registeredUser) {
+      navigate(ROUTES.LOGIN, {replace: true})
+    }
+  }, [authUser, registeredUser, navigate])
 
   const isChanged =
     profile.email !== initialProfile.email ||
@@ -345,10 +340,64 @@ const registeredUser = authUser
     }))
   }
 
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click()
+  }
+
+  const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+
+    if(!file) return
+
+    const reader = new FileReader()
+
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string
+
+      setProfile((prev) => ({
+        ...prev,
+        avatarUrl: dataUrl,
+      }))
+    }
+
+    reader.readAsDataURL(file)
+
+    e.target.value = ''
+  }
+
   const handleSave = () => {
     if (!isChanged) return
 
-    // Логика сохранения будет подключена позже.
+    try {
+      const currentAuthUser = getAuthUser()
+      if(!currentAuthUser) {
+        console.error('Пользователь не авторизован')
+        return
+      }
+
+      const updatedData = {
+        id: currentAuthUser.id,
+        name: profile.name,
+        email: profile.email,
+        avatarUrl: profile.avatarUrl || null,
+        dateOfBirth: profile.birthDate,
+        gender: profile.gender,
+        city: profile.city,
+        about: profile.about,
+      }
+
+      const updatedAuthUser = saveAuthUser(updatedData)
+      updateRegisteredUser(updatedData)
+      dispatch(setUser(updatedAuthUser))
+      setInitialProfile({ ...profile })
+
+    } catch (err) {
+      console.error('Ошибка сохранения профиля:', err)
+    }
+  }
+
+  if(!authUser || !registeredUser) {
+    return null
   }
 
   return (
@@ -556,9 +605,18 @@ const registeredUser = authUser
                   type="button"
                   className={styles.avatarEdit}
                   aria-label="Изменить фотографию"
+                  onClick={handleAvatarClick}
                 >
                   <EditIcon />
                 </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  style={{display: 'none'}}
+                  aria-hidden="true"
+                />
               </div>
             </div>
           </section>

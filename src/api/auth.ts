@@ -97,3 +97,24 @@ export const getRegisteredUser = (
     ) ?? null
   )
 }
+
+export const updateRegisteredUser = (
+  updatedUserData: Partial<StoredUser> & {id: string},
+): StoredUser => {
+  const users = getRegisteredUsers()
+  const userIndex= users.findIndex((user) => user.id === updatedUserData.id)
+
+  if(userIndex === -1) {
+    throw new Error('Пользователь не найден')
+  }
+
+  const updatedUser: StoredUser = {
+    ...users[userIndex],
+    ...updatedUserData,
+  }
+
+  users[userIndex] = updatedUser
+  saveRegisteredUsers(users)
+
+  return updatedUser
+}
