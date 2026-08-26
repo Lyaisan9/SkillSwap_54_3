@@ -58,6 +58,12 @@
   gap: var(--space-lg);
 }
 
+.similarEmpty {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 24px;
+}
+
 .exchangeModalShell {
   width: 556px;
   height: 480px;

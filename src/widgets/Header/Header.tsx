@@ -1,12 +1,16 @@
-
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+
 import { useSearchQuery } from '@/shared/hooks/useSearchQuery'
-import { getAuthUser } from '@/features/auth/model/authUtils'
 import { LOCAL_STORAGE_KEYS, ROUTES } from '@/shared/lib/constants'
+import { useAppSelector } from '@/store/hooks'
+import { selectUser } from '@/entities/auth/authSlice'
+
 import { CategoriesMenu } from '@/widgets/CategoriesMenu'
 import { Logo } from '../../shared/ui/Logo'
 import { Notifications } from './Notifications'
+import { ProfileMenu } from '@/features/auth/ui/ProfileMenu/ProfileMenu'
+
 import styles from './Header.module.css'
 
 function SearchIcon() {
@@ -93,40 +97,47 @@ function HeartIcon() {
 }
 
 export function Header() {
-  const [authUser, setAuthUser] = useState(() => getAuthUser())
+  const authUser = useAppSelector(selectUser)
+
   const [isNotificationsOpen, setIsNotificationsOpen] =
     useState(false)
+
+  const [isProfileMenuOpen, setIsProfileMenuOpen] =
+    useState(false)
+
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const savedTheme = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME)
+    const savedTheme = localStorage.getItem(
+      LOCAL_STORAGE_KEYS.THEME,
+    )
+
     return savedTheme === 'dark' ? 'dark' : 'light'
   })
-  const { searchQuery, setSearchQuery } = useSearchQuery();
 
-  const closeNotifications = () => {setIsNotificationsOpen(false)}
+  const { searchQuery, setSearchQuery } = useSearchQuery()
+
+  const closeNotifications = () => {
+    setIsNotificationsOpen(false)
+  }
+
+  const closeProfileMenu = () => {
+    setIsProfileMenuOpen(false)
+  }
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem(LOCAL_STORAGE_KEYS.THEME, theme)
   }, [theme])
 
-  useEffect(() => {
-    const handleStorageChange = () => {
-      setAuthUser(getAuthUser())
-    }
-
-    window.addEventListener('storage', handleStorageChange)
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange)
-    }
-  }, [])
-
   const toggleTheme = () => {
-    setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'))
+    setTheme((currentTheme) =>
+      currentTheme === 'light' ? 'dark' : 'light',
+    )
   }
 
-  const handleSearcheChange = (e:React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
+  const handleSearchChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    setSearchQuery(e.target.value)
   }
 
   return (
@@ -135,13 +146,16 @@ export function Header() {
         <div className={styles.left}>
           <Logo />
 
-          <nav className={styles.navigation} aria-label="Основная навигация">
+          <nav
+            className={styles.navigation}
+            aria-label="Основная навигация"
+          >
             <Link to={ROUTES.HOME} className={styles.navLink}>
-                О проекте
+              О проекте
             </Link>
 
             <CategoriesMenu />
-            </nav>
+          </nav>
         </div>
 
         <div className={styles.search}>
@@ -152,7 +166,7 @@ export function Header() {
             placeholder="Искать навык"
             aria-label="Поиск навыка"
             value={searchQuery}
-            onChange={handleSearcheChange}
+            onChange={handleSearchChange}
           />
         </div>
 
@@ -178,9 +192,13 @@ export function Header() {
                     aria-haspopup="dialog"
                     aria-expanded={isNotificationsOpen}
                     title="Уведомления"
-                    onMouseDown={(event) => event.stopPropagation()}
+                    onMouseDown={(event) =>
+                      event.stopPropagation()
+                    }
                     onClick={() =>
-                      setIsNotificationsOpen((isOpen) => !isOpen)
+                      setIsNotificationsOpen(
+                        (isOpen) => !isOpen,
+                      )
                     }
                   >
                     <BellIcon />
@@ -192,7 +210,9 @@ export function Header() {
                   </button>
 
                   {isNotificationsOpen && (
-                    <Notifications onClose={closeNotifications} />
+                    <Notifications
+                      onClose={closeNotifications}
+                    />
                   )}
                 </div>
 
@@ -206,21 +226,45 @@ export function Header() {
                 </Link>
               </div>
 
-              <Link to={ROUTES.PROFILE} className={styles.profile}>
-                <span className={styles.userName}>{authUser.name}</span>
-
-                {authUser.avatarUrl ? (
-                  <img
-                    className={styles.avatar}
-                    src={authUser.avatarUrl}
-                    alt={authUser.name}
-                  />
-                ) : (
-                  <span className={styles.avatarPlaceholder}>
-                    {authUser.name.charAt(0).toUpperCase()}
+              <div className={styles.profileWrapper}>
+                <button
+                  type="button"
+                  className={styles.profile}
+                  onClick={() =>
+                    setIsProfileMenuOpen(
+                      (isOpen) => !isOpen,
+                    )
+                  }
+                  aria-label="Открыть меню пользователя"
+                  aria-expanded={isProfileMenuOpen}
+                >
+                  <span className={styles.userName}>
+                    {authUser.name}
                   </span>
+
+                  {authUser.avatarUrl ? (
+                    <img
+                      className={styles.avatar}
+                      src={authUser.avatarUrl}
+                      alt={authUser.name}
+                    />
+                  ) : (
+                    <span
+                      className={styles.avatarPlaceholder}
+                    >
+                      {authUser.name
+                        .charAt(0)
+                        .toUpperCase()}
+                    </span>
+                  )}
+                </button>
+
+                {isProfileMenuOpen && (
+                  <ProfileMenu
+                    onClose={closeProfileMenu}
+                  />
                 )}
-              </Link>
+              </div>
             </>
           ) : (
             <div className={styles.guestActions}>
@@ -234,11 +278,17 @@ export function Header() {
                 <MoonIcon />
               </button>
 
-              <Link to={ROUTES.LOGIN} className={styles.loginButton}>
+              <Link
+                to={ROUTES.LOGIN}
+                className={styles.loginButton}
+              >
                 Войти
               </Link>
 
-              <Link to={ROUTES.REGISTER_STEP_1} className={styles.registerButton}>
+              <Link
+                to={ROUTES.REGISTER_STEP_1}
+                className={styles.registerButton}
+              >
                 Зарегистрироваться
               </Link>
             </div>

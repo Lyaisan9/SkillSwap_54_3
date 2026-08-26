@@ -53,4 +53,8 @@ export interface AuthUser {
   email: string
   avatarUrl: string | null
   token: string
+  dateOfBirth?: string
+  gender?: string
+  city?: string
+  about?: string
 }

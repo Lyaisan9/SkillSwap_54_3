@@ -28,12 +28,16 @@ interface RecommendedSectionProps {
   users: HomeUser[]
   skills: HomeSkill[]
   categories: Category[]
+  favoriteIds: string[]
+  onToggleFavorite: (id: string) => void
 }
 
 export function RecommendedSection({
   users,
   skills,
   categories,
+  favoriteIds,
+  onToggleFavorite,
 }: RecommendedSectionProps) {
   const [visibleCount, setVisibleCount] =
     useState(INITIAL_COUNT)
@@ -143,6 +147,8 @@ export function RecommendedSection({
             city={user.city}
             age={calculateAge(user.dateOfBirth)}
             avatarUrl={user.photo}
+            isFavorite={favoriteIds.includes(user.id)}
+            onToggleFavorite={onToggleFavorite}
             canTeach={mapTeachSkillsToCard(
               user.skills,
               skillsById,
