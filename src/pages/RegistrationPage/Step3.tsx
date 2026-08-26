@@ -17,14 +17,20 @@ import { saveAuthUser } from '@/features/auth/model/authUtils'
 import { useAppDispatch } from '@/store/hooks'
 import { setUser } from '@/entities/auth/authSlice'
 
+import { SkillOfferModal } from '@/widgets/ExchangeModals/SkillOfferModal/SkillOfferModal'
+import { Skill } from '@/shared/types'
+
 export default function Step3() {
   const navigate = useNavigate()
-  const { data, setData } = useReg()
+  const { data, setData, clear } = useReg()
 
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
 
   const [categories, setCategories] = useState<Category[]>([])
   const [isLoadingCategories, setIsLoadingCategories] = useState(true)
+
+  // Состояние отображения модалки превью
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   useEffect(() => {
     fetchCategories()
@@ -32,7 +38,12 @@ export default function Step3() {
       .catch((err) => console.error('Ошибка загрузки категорий:', err))
       .finally(() => setIsLoadingCategories(false))
   }, [])
-
+  // Чистим память от blob-ссылок при закрытии страницы
+  useEffect(() => {
+    return () => {
+      imagePreviews.forEach((url) => URL.revokeObjectURL(url))
+    }
+  }, [imagePreviews])
   const categoryOptions = categories.map((cat) => ({ value: String(cat.id), label: cat.name }))
 
   // Логика фильтрации подкатегорий
@@ -97,10 +108,16 @@ export default function Step3() {
     navigate(ROUTES.REGISTER_STEP_2)
   }
 
-  const handleFinish = () => {
-    if (!isValid) {
-      return
+  // Перехватываем кнопку Продолжить и вместо отправки открываем модалку превью
+  const handleOpenPreview = () => {
+    if (isValid) {
+      setIsModalOpen(true)
     }
+  }
+
+  // Финальный метод отправки данных на сервер срабатывает по кнопке Готово в модалке
+  const handleFinish = () => {
+    if (!isValid) return
 
     if (!data.email || !data.password) {
       console.error('Не заполнены email или пароль')
@@ -112,16 +129,12 @@ export default function Step3() {
         id: `user_${Date.now()}`,
         email: data.email,
         password: data.password,
-
         name: data.name || '',
         avatarUrl: null,
-
         city: data.city,
         gender: data.gender,
         dateOfBirth: data.birthday,
-
         about: data.skillDescription,
-
         skills: data.skillSubcategories || [],
         wantsToLearn: data.learnSubcategories || [],
       })
@@ -135,6 +148,13 @@ export default function Step3() {
 
       dispatch(setUser(authUser))
 
+      // Закрываем текущую модалку
+      setIsModalOpen(false)
+
+      // Очищаем localStorage
+      clear()
+
+      // Перенаправляем пользователя на главную
       navigate(ROUTES.HOME, {
         replace: true,
       })
@@ -142,6 +162,27 @@ export default function Step3() {
       console.error('Ошибка регистрации:', error)
     }
   }
+  // Формируем объект Skill для передачи в SkillCard внутри модалки
+  const preparedSkillData = useMemo<Skill>(() => {
+    return {
+      id: `preview-skill-${Date.now()}`,
+      title: data.skillName || '',
+      description: data.skillDescription || '',
+      type: 'teach', //  тип teach или learn
+      category: data.skillCategories?.[0] || '',
+      tags: data.skillSubcategories || [],
+      imageUrl: imagePreviews[0] || null, // Передаем первую картинку или null, если картинок нет
+      authorId: `user-preview-id`,
+      createdAt: new Date().toISOString(), // Передаем подкатегории в качестве тегов
+    }
+  }, [
+    data.skillName,
+    data.skillDescription,
+    data.skillCategories,
+    data.skillSubcategories,
+    imagePreviews,
+  ])
+  const previewSubcategoryLabel = data.skillSubcategories?.[0] || 'Не указана'
 
   // Валидация: Название, минимум 1 категория, минимум 1 подкатегория и описание
   const isValid =
@@ -306,7 +347,7 @@ export default function Step3() {
                 Назад
               </Button>
               <Button
-                onClick={handleFinish}
+                onClick={handleOpenPreview}
                 className={styles.actionButton}
                 disabled={!isValid}
                 variant="primary"
@@ -326,6 +367,16 @@ export default function Step3() {
           </div>
         </div>
       </div>
+      {/* /Модальное окно с навыком*/}
+      <SkillOfferModal
+        isOpen={isModalOpen}
+        skill={preparedSkillData}
+        subcategory={previewSubcategoryLabel}
+        images={imagePreviews}
+        onClose={() => setIsModalOpen(false)}
+        onEdit={() => setIsModalOpen(false)}
+        onConfirm={handleFinish}
+      />
     </main>
   )
 }
