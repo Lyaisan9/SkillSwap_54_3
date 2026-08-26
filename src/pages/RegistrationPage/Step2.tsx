@@ -19,7 +19,9 @@ export default function Step2() {
   const { data, setData } = useReg()
 
   // Превью аватара – остаётся локальным, т.к. это только для отображения
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(
+    data.avatar || null,
+  )
 
   // Загрузка категорий
   const [categories, setCategories] = useState<Category[]>([])
@@ -75,10 +77,21 @@ export default function Step2() {
   // Загрузка аватара
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      setData({ avatar: file })
-      setAvatarPreview(URL.createObjectURL(file))
+
+    if (!file) {
+      return
     }
+
+    const reader = new FileReader()
+
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setData({ avatar: reader.result })
+        setAvatarPreview(reader.result)
+      }
+    }
+
+    reader.readAsDataURL(file)
   }
 
   // Навигация

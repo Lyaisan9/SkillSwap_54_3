@@ -130,7 +130,7 @@ export default function Step3() {
         email: data.email,
         password: data.password,
         name: data.name || '',
-        avatarUrl: null,
+        avatarUrl: data.avatar || null,
         city: data.city,
         gender: data.gender,
         dateOfBirth: data.birthday,

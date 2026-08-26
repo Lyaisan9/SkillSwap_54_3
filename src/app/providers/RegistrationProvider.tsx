@@ -9,7 +9,7 @@ import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 export interface RegData {
   email?: string
   password?: string
-  avatar?: File | null
+  avatar?: string | null
   name?: string
   birthday?: string
   gender?: string
