@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchQuery } from '@/shared/hooks/useSearchQuery'
+import { useLocalStorage } from '@/shared/hooks/useLocalStorage'
+import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
 
 import { fetchSkills } from '@/api/skills'
 import {
@@ -53,8 +55,19 @@ export default function CatalogPage() {
 
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(false)
+  const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>(
+    LOCAL_STORAGE_KEYS.FAVORITES,
+    [],
+  )
+  const handleToggleFavorite = (id: string) => {
+    setFavoriteIds((currentIds) =>
+      currentIds.includes(id)
+        ? currentIds.filter((favoriteId) => favoriteId !== id)
+        : [...currentIds, id],
+    )
+  }
 
-  const {searchQuery} = useSearchQuery();
+  const {searchQuery} = useSearchQuery()
 
   const isAuthorized = useAppSelector(selectUserIsAuth)
 
@@ -192,6 +205,8 @@ export default function CatalogPage() {
                     users={filteredUsers}
                     skills={skills}
                     categories={categories}
+                    favoriteIds={favoriteIds}
+                    onToggleFavorite={handleToggleFavorite}
                   />
 
                   <NewSection
@@ -203,12 +218,16 @@ export default function CatalogPage() {
                     users={filteredUsers}
                     skills={skills}
                     categories={categories}
+                    favoriteIds={favoriteIds}
+                    onToggleFavorite={handleToggleFavorite}
                   />
 
                   <RecommendedSection
                     users={filteredUsers}
                     skills={skills}
                     categories={categories}
+                    favoriteIds={favoriteIds}
+                    onToggleFavorite={handleToggleFavorite}
                   />
                 </>
               )}

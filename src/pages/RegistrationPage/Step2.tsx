@@ -19,7 +19,9 @@ export default function Step2() {
   const { data, setData } = useReg()
 
   // Превью аватара – остаётся локальным, т.к. это только для отображения
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(
+    data.avatar || null,
+  )
 
   // Загрузка категорий
   const [categories, setCategories] = useState<Category[]>([])
@@ -75,10 +77,21 @@ export default function Step2() {
   // Загрузка аватара
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      setData({ avatar: file })
-      setAvatarPreview(URL.createObjectURL(file))
+
+    if (!file) {
+      return
     }
+
+    const reader = new FileReader()
+
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setData({ avatar: reader.result })
+        setAvatarPreview(reader.result)
+      }
+    }
+
+    reader.readAsDataURL(file)
   }
 
   // Навигация
@@ -87,9 +100,22 @@ export default function Step2() {
     navigate('/register/step3')
   }
 
-  const parsedBirthday = data.birthday
-  ? new Date(`${data.birthday}T00:00:00`)
-  : null
+  const parsedBirthday = useMemo(() => {
+    if (!data.birthday) return null
+
+    // Разрезаем строку 'дд-мм-гггг' по дефисам
+    const parts = data.birthday.split('-')
+    if (parts.length !== 3) return null
+
+    const day = Number(parts[0])
+    const month = Number(parts[1])
+    const year = Number(parts[2])
+
+    const date = new Date(year, month, day)
+
+    // Проверяем валидность созданной даты
+    return isNaN(date.getTime()) ? null : date
+  }, [data.birthday])
 
   // Валидация – используем данные из контекста
   const isValid =
@@ -99,19 +125,25 @@ export default function Step2() {
     (data.learnSubcategories || []).length > 0
 
   const handleCityChange = (value: string | string[]) => {
-    const cityId = Array.isArray(value)
-      ? value[0]
-      : value
+    // Получаем ID города, независимо от того, строка это или массив
+    const cityId = Array.isArray(value) ? value[0] : value
 
-    const city = MOCK_CITIES.find(
-      (item) => item.id === cityId,
-    )
+    // Ищем город
+    const foundCity = MOCK_CITIES.find((item) => String(item.id) === String(cityId))
 
-    setData({
-      city: city?.name || '',
-    })
+    if (foundCity) {
+      // Явно передаем новое значение города в контекст
+      setData({
+        city: foundCity.name,
+      })
+    } else {
+      // Если город не найден (например, сбросили выбор), очищаем поле
+      setData({
+        city: '',
+      })
+    }
   }
-
+  const currentCityId = MOCK_CITIES.find((c) => c.name === data.city)?.id || ''
   return (
     <main className={styles.regPage}>
       <header className={styles.header}>
@@ -215,7 +247,8 @@ export default function Step2() {
                   label="Город"
                   placeholder="Не указан"
                   options={cityOptions}
-                  value={data.city || ''}
+                  // value={data.city || ''}
+                  value={currentCityId}
                   onChange={handleCityChange}
                 />
               </div>
