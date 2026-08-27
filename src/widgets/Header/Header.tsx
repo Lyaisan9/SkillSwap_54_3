@@ -5,6 +5,7 @@ import { useSearchQuery } from '@/shared/hooks/useSearchQuery'
 import { LOCAL_STORAGE_KEYS, ROUTES } from '@/shared/lib/constants'
 import { useAppSelector } from '@/store/hooks'
 import { selectCurrentUser } from '@/entities/auth/authSlice'
+import { selectPendingIncomingCount } from '@/entities/request'
 
 import { CategoriesMenu } from '@/widgets/CategoriesMenu'
 import { Logo } from '../../shared/ui/Logo'
@@ -98,6 +99,7 @@ function HeartIcon() {
 
 export function Header() {
   const authUser = useAppSelector(selectCurrentUser)
+  const pendingRequestsCount = useAppSelector(selectPendingIncomingCount)
 
   const [isNotificationsOpen, setIsNotificationsOpen] =
     useState(false)
@@ -203,10 +205,12 @@ export function Header() {
                   >
                     <BellIcon />
 
-                    <span
-                      className={styles.notificationDot}
-                      aria-hidden="true"
-                    />
+                    {pendingRequestsCount > 0 && (
+                      <span
+                        className={styles.notificationDot}
+                        aria-hidden="true"
+                      />
+                    )}
                   </button>
 
                   {isNotificationsOpen && (

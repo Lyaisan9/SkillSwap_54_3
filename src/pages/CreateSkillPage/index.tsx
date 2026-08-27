@@ -6,7 +6,8 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 
 import { fetchCategories, type Category } from '@/api/categories'
-import { getAuthUser } from '@/features/auth/model/authUtils'
+import { useAppSelector } from '@/store/hooks'
+import { selectCurrentUser } from '@/entities/auth/authSlice'
 import { buildCreatedSkill, type CreatedSkill } from '@/entities/skill/lib/createSkill'
 import type { SkillType } from '@/shared/types'
 
@@ -65,7 +66,7 @@ const ALLOWED_IMAGE_TYPES: readonly string[] = SKILL_IMAGE_ALLOWED_TYPES
 
 export default function CreateSkillPage() {
   const navigate = useNavigate()
-  const authUser = getAuthUser()
+  const authUser = useAppSelector(selectCurrentUser)
 
   const [, setCreatedSkills] = useLocalStorage<CreatedSkill[]>(
     LOCAL_STORAGE_KEYS.CREATED_SKILLS,

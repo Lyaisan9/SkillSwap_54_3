@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-import { fetchSkills } from '@/api/skills'
-import { fetchUsers } from '@/api/users'
-import { getAuthUser } from '@/features/auth/model/authUtils'
-import { updateRequestStatus } from '@/entities/request/lib/requestUtils'
-import { useLocalStorage } from '@/shared/hooks/useLocalStorage'
-import { LOCAL_STORAGE_KEYS } from '@/shared/lib/constants'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { selectCurrentUser } from '@/entities/auth/authSlice'
+import {
+  selectIncomingRequests,
+  selectOutgoingRequests,
+  updateRequestStatus,
+  fetchRequestParticipants,
+  type RequestRow,
+} from '@/entities/request'
+import type { RequestParticipants } from '@/entities/request/api/fetchRequestParticipants'
 import { Button } from '@/shared/ui/Button'
-import type { Skill, SwapRequest, DBUser, RequestStatus } from '@/shared/types'
+import type { RequestStatus } from '@/shared/types'
 
 import styles from './RequestsPanel.module.css'
 
@@ -19,82 +23,121 @@ const STATUS_LABELS: Record<RequestStatus, string> = {
   done: 'Завершена',
 }
 
-export function RequestsPanel() {
-  const authUser = getAuthUser()
-  const [requests, setRequests] = useLocalStorage<SwapRequest[]>(
-    LOCAL_STORAGE_KEYS.REQUESTS,
-    [],
+function statusClassName(status: RequestStatus): string {
+  if (status === 'rejected') return styles.statusRejected
+  if (status === 'accepted' || status === 'inProgress' || status === 'done') {
+    return styles.statusAccepted
+  }
+  return ''
+}
+
+const ACTIVE_STATUSES: RequestStatus[] = ['accepted', 'inProgress']
+
+interface RequestCardProps {
+  request: RequestRow
+  skillTitle: string
+  otherUserName: string
+  metaLabel: string
+  onAccept?: (id: string) => void
+  onReject?: (id: string) => void
+  onComplete?: (id: string) => void
+}
+
+function RequestCard({
+  request,
+  skillTitle,
+  otherUserName,
+  metaLabel,
+  onAccept,
+  onReject,
+  onComplete,
+}: RequestCardProps) {
+  return (
+    <li className={styles.requestCard}>
+      <div className={styles.requestInfo}>
+        <span className={styles.requestSkill}>{skillTitle}</span>
+        <span className={styles.requestMeta}>
+          {metaLabel}: {otherUserName}
+        </span>
+      </div>
+
+      {request.status === 'pending' && onAccept && onReject ? (
+        <div className={styles.requestActions}>
+          <Button variant="secondary" onClick={() => onReject(request.id)}>
+            Отклонить
+          </Button>
+          <Button variant="primary" onClick={() => onAccept(request.id)}>
+            Принять
+          </Button>
+        </div>
+      ) : ACTIVE_STATUSES.includes(request.status) && onComplete ? (
+        <div className={styles.requestActions}>
+          <span className={`${styles.status} ${statusClassName(request.status)}`}>
+            {STATUS_LABELS[request.status]}
+          </span>
+          <Button variant="secondary" onClick={() => onComplete(request.id)}>
+            Завершить
+          </Button>
+        </div>
+      ) : (
+        <span className={`${styles.status} ${statusClassName(request.status)}`}>
+          {STATUS_LABELS[request.status]}
+        </span>
+      )}
+    </li>
   )
-  const [skills, setSkills] = useState<Skill[]>([])
-  const [users, setUsers] = useState<DBUser[]>([])
+}
+
+export function RequestsPanel() {
+  const dispatch = useAppDispatch()
+  const authUser = useAppSelector(selectCurrentUser)
+  const incoming = useAppSelector(selectIncomingRequests)
+  const outgoing = useAppSelector(selectOutgoingRequests)
+
+  const [participants, setParticipants] = useState<RequestParticipants>({
+    skillsById: {},
+    profilesById: {},
+  })
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
 
-    async function loadData() {
+    async function loadParticipants() {
+      setIsLoading(true)
       try {
-        const [rawSkills, rawUsers] = await Promise.all([
-          fetchSkills(),
-          fetchUsers(),
-        ])
-
-        if (cancelled) return
-        setSkills(rawSkills)
-        setUsers(rawUsers)
+        const data = await fetchRequestParticipants([...incoming, ...outgoing])
+        if (!cancelled) setParticipants(data)
       } catch (error) {
-        console.error('Не удалось загрузить данные для заявок:', error)
+        console.error('Не удалось загрузить данные заявок:', error)
       } finally {
         if (!cancelled) setIsLoading(false)
       }
     }
 
-    loadData()
+    loadParticipants()
 
     return () => {
       cancelled = true
     }
-  }, [])
-
-  const skillsById = useMemo(
-    () => Object.fromEntries(skills.map((skill) => [skill.id, skill])),
-    [skills],
-  )
-  const usersById = useMemo(
-    () => Object.fromEntries(users.map((user) => [user.id, user])),
-    [users],
-  )
-
-  const incoming = useMemo(
-    () =>
-      authUser
-        ? requests.filter((request) => request.toUserId === authUser.id)
-        : [],
-    [requests, authUser],
-  )
-
-  const outgoing = useMemo(
-    () =>
-      authUser
-        ? requests.filter((request) => request.fromUserId === authUser.id)
-        : [],
-    [requests, authUser],
-  )
+  }, [incoming, outgoing])
 
   const handleAccept = (requestId: string) => {
-    setRequests((current) => updateRequestStatus(current, requestId, 'accepted'))
+    dispatch(updateRequestStatus({ requestId, status: 'accepted' }))
   }
 
   const handleReject = (requestId: string) => {
-    setRequests((current) => updateRequestStatus(current, requestId, 'rejected'))
+    dispatch(updateRequestStatus({ requestId, status: 'rejected' }))
+  }
+
+  const handleComplete = (requestId: string) => {
+    dispatch(updateRequestStatus({ requestId, status: 'done' }))
   }
 
   if (!authUser) {
     return (
       <section className={styles.panel}>
-        <p className={styles.emptyState}>
-          Войдите в аккаунт, чтобы видеть заявки на обмен
-        </p>
+        <p className={styles.emptyState}>Войдите в аккаунт, чтобы видеть заявки на обмен</p>
       </section>
     )
   }
@@ -116,48 +159,20 @@ export function RequestsPanel() {
           <p className={styles.emptyState}>Пока нет входящих заявок</p>
         ) : (
           <ul className={styles.list}>
-            {incoming.map((request) => {
-              const skill = skillsById[request.skillId]
-              const fromUser = usersById[request.fromUserId]
-
-              return (
-                <li key={request.id} className={styles.requestCard}>
-                  <div className={styles.requestInfo}>
-                    <span className={styles.requestSkill}>
-                      {skill?.title ?? 'Навык удалён'}
-                    </span>
-                    <span className={styles.requestMeta}>
-                      От: {fromUser?.name ?? 'Неизвестный пользователь'}
-                    </span>
-                  </div>
-
-                  {request.status === 'pending' ? (
-                    <div className={styles.requestActions}>
-                      <Button
-                        variant="secondary"
-                        onClick={() => handleReject(request.id)}
-                      >
-                        Отклонить
-                      </Button>
-                      <Button
-                        variant="primary"
-                        onClick={() => handleAccept(request.id)}
-                      >
-                        Принять
-                      </Button>
-                    </div>
-                  ) : (
-                    <span
-                      className={`${styles.status} ${
-                        request.status === 'accepted' ? styles.statusAccepted : ''
-                      } ${request.status === 'rejected' ? styles.statusRejected : ''}`}
-                    >
-                      {STATUS_LABELS[request.status]}
-                    </span>
-                  )}
-                </li>
-              )
-            })}
+            {incoming.map((request) => (
+              <RequestCard
+                key={request.id}
+                request={request}
+                skillTitle={participants.skillsById[request.skillId]?.title ?? 'Навык удалён'}
+                otherUserName={
+                  participants.profilesById[request.fromUserId]?.name ?? 'Неизвестный пользователь'
+                }
+                metaLabel="От"
+                onAccept={handleAccept}
+                onReject={handleReject}
+                onComplete={handleComplete}
+              />
+            ))}
           </ul>
         )}
       </div>
@@ -169,31 +184,18 @@ export function RequestsPanel() {
           <p className={styles.emptyState}>Вы пока не предлагали обмен</p>
         ) : (
           <ul className={styles.list}>
-            {outgoing.map((request) => {
-              const skill = skillsById[request.skillId]
-              const toUser = usersById[request.toUserId]
-
-              return (
-                <li key={request.id} className={styles.requestCard}>
-                  <div className={styles.requestInfo}>
-                    <span className={styles.requestSkill}>
-                      {skill?.title ?? 'Навык удалён'}
-                    </span>
-                    <span className={styles.requestMeta}>
-                      Кому: {toUser?.name ?? 'Неизвестный пользователь'}
-                    </span>
-                  </div>
-
-                  <span
-                    className={`${styles.status} ${
-                      request.status === 'accepted' ? styles.statusAccepted : ''
-                    } ${request.status === 'rejected' ? styles.statusRejected : ''}`}
-                  >
-                    {STATUS_LABELS[request.status]}
-                  </span>
-                </li>
-              )
-            })}
+            {outgoing.map((request) => (
+              <RequestCard
+                key={request.id}
+                request={request}
+                skillTitle={participants.skillsById[request.skillId]?.title ?? 'Навык удалён'}
+                otherUserName={
+                  participants.profilesById[request.toUserId]?.name ?? 'Неизвестный пользователь'
+                }
+                metaLabel="Кому"
+                onComplete={handleComplete}
+              />
+            ))}
           </ul>
         )}
       </div>
