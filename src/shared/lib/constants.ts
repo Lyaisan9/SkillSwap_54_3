@@ -30,7 +30,15 @@ export const LOCAL_STORAGE_KEYS = {
   REQUESTS: 'skillswap_requests',
   THEME: 'skillswap_theme',
   REGISTRATION_DATA: 'skillswap_registration_data',
+  CREATED_SKILLS: 'skillswap_created_skills',
 } as const
+
+export const SKILL_TITLE_MIN_LENGTH = 3
+export const SKILL_TITLE_MAX_LENGTH = 50
+export const SKILL_DESCRIPTION_MAX_LENGTH = 500
+export const SKILL_MAX_TAGS = 5
+export const SKILL_IMAGE_MAX_SIZE_BYTES = 2 * 1024 * 1024
+export const SKILL_IMAGE_ALLOWED_TYPES = ['image/jpeg', 'image/png'] as const
 
 export const MOCK_CITIES = [
   { id: '1', name: 'Москва' },
