@@ -22,7 +22,7 @@ import styles from './RecommendedSection.module.css'
 
 const INITIAL_COUNT = 9
 const LOAD_COUNT = 6
-const LOAD_DELAY = 5000
+const LOAD_DELAY = 500
 
 interface RecommendedSectionProps {
   users: HomeUser[]
