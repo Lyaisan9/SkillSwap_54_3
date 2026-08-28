@@ -1,4 +1,5 @@
 import type { FiltersValue } from '@/widgets/Filters/Filters'
+import type { Category } from '@/api/categories'
 
 export interface CatalogSkill {
   id: string
@@ -19,6 +20,24 @@ export interface CatalogUser {
   wantsToLearn: string[]
 }
 
+// Подкатегория (строка) -> id её категории. Собирается из categories.json,
+// нужно, чтобы сопоставлять «Хочу научиться» (там подкатегории-строки) с
+// выбранной категорией.
+function buildSubcategoryToCategoryId(
+  categories: Category[],
+): Record<string, number> {
+  const map: Record<string, number> = {}
+
+  categories.forEach((category) => {
+    category.subcategories.forEach((subcategory) => {
+      map[subcategory] = category.id
+    })
+  })
+
+  return map
+}
+
+// Подкатегории, которым пользователь МОЖЕТ научить (из его skills)
 function getUserTeachSubcategories(
   user: CatalogUser,
   skillsById: Record<string, CatalogSkill>,
@@ -31,6 +50,7 @@ function getUserTeachSubcategories(
     )
 }
 
+// Категории, которым пользователь МОЖЕТ научить
 function getUserTeachCategoryIds(
   user: CatalogUser,
   skillsById: Record<string, CatalogSkill>,
@@ -43,70 +63,75 @@ function getUserTeachCategoryIds(
     )
 }
 
-function matchesLearningType(
+// Категории, которым пользователь ХОЧЕТ научиться
+function getUserLearnCategoryIds(
   user: CatalogUser,
-  filters: FiltersValue,
-  teachSubcategories: string[],
-): boolean {
-  if (filters.learningType === 'all') {
-    return true
-  }
-
-  if (filters.learningType === 'teach') {
-    if (filters.subcategories.length === 0) {
-      return user.skills.length > 0
-    }
-
-    return teachSubcategories.some((subcategory) =>
-      filters.subcategories.includes(subcategory),
+  subcategoryToCategoryId: Record<string, number>,
+): number[] {
+  return user.wantsToLearn
+    .map((subcategory) => subcategoryToCategoryId[subcategory])
+    .filter(
+      (categoryId): categoryId is number =>
+        typeof categoryId === 'number',
     )
-  }
-
-  if (filters.learningType === 'learn') {
-    if (filters.subcategories.length === 0) {
-      return user.wantsToLearn.length > 0
-    }
-
-    return user.wantsToLearn.some((subcategory) =>
-      filters.subcategories.includes(subcategory),
-    )
-  }
-
-  return true
 }
 
-function matchesSkills(
+// Единая проверка типа обучения + категории/подкатегории. Это матчинг для
+// обмена: «Могу научить X» ищет тех, кто ХОЧЕТ научиться X; «Хочу научиться X»
+// ищет тех, кто МОЖЕТ научить X; «Все» — по любому из двух. Категория и
+// подкатегория комбинируются между собой логикой AND.
+function matchesTypeAndSkills(
   user: CatalogUser,
   skillsById: Record<string, CatalogSkill>,
   filters: FiltersValue,
+  subcategoryToCategoryId: Record<string, number>,
 ): boolean {
+  const teachCategoryIds = getUserTeachCategoryIds(user, skillsById)
+  const teachSubcategories = getUserTeachSubcategories(user, skillsById)
+  const learnCategoryIds = getUserLearnCategoryIds(
+    user,
+    subcategoryToCategoryId,
+  )
+  const learnSubcategories = user.wantsToLearn
+
+  let categoryPool: number[]
+  let subcategoryPool: string[]
+
+  if (filters.learningType === 'teach') {
+    // «Могу научить X» → ищем тех, кто хочет научиться X
+    categoryPool = learnCategoryIds
+    subcategoryPool = learnSubcategories
+  } else if (filters.learningType === 'learn') {
+    // «Хочу научиться X» → ищем тех, кто может научить X
+    categoryPool = teachCategoryIds
+    subcategoryPool = teachSubcategories
+  } else {
+    categoryPool = [...teachCategoryIds, ...learnCategoryIds]
+    subcategoryPool = [...teachSubcategories, ...learnSubcategories]
+  }
+
   const hasCategoryFilter = filters.categories.length > 0
   const hasSubcategoryFilter = filters.subcategories.length > 0
 
+  // Категория/подкатегория не выбраны — фильтруем только по типу обучения
   if (!hasCategoryFilter && !hasSubcategoryFilter) {
-    return true
+    if (filters.learningType === 'all') {
+      return true
+    }
+
+    return categoryPool.length > 0 || subcategoryPool.length > 0
   }
-
-  const teachSubcategories = getUserTeachSubcategories(
-    user,
-    skillsById,
-  )
-
-  const teachCategoryIds = getUserTeachCategoryIds(
-    user,
-    skillsById,
-  )
 
   const categoryMatches =
     !hasCategoryFilter ||
     filters.categories.some((categoryId) =>
-      teachCategoryIds.includes(categoryId),
+      categoryPool.includes(categoryId),
     )
 
   const subcategoryMatches =
     !hasSubcategoryFilter ||
     filters.subcategories.some((subcategory) =>
-      teachSubcategories.includes(subcategory),
+      subcategoryPool.includes(subcategory),
     )
 
   return categoryMatches && subcategoryMatches
@@ -116,6 +141,7 @@ export function userMatchesFilters(
   user: CatalogUser,
   skillsById: Record<string, CatalogSkill>,
   filters: FiltersValue,
+  subcategoryToCategoryId: Record<string, number>,
 ): boolean {
   if (
     filters.gender !== 'all' &&
@@ -131,48 +157,33 @@ export function userMatchesFilters(
     return false
   }
 
-  const teachSubcategories = getUserTeachSubcategories(
+  return matchesTypeAndSkills(
     user,
     skillsById,
+    filters,
+    subcategoryToCategoryId,
   )
-
-  if (
-    !matchesLearningType(
-      user,
-      filters,
-      teachSubcategories,
-    )
-  ) {
-    return false
-  }
-
-  if (
-    !matchesSkills(
-      user,
-      skillsById,
-      filters,
-    )
-  ) {
-    return false
-  }
-
-  return true
 }
 
 export function filterUsers(
   users: CatalogUser[],
   skills: CatalogSkill[],
   filters: FiltersValue,
+  categories: Category[],
 ): CatalogUser[] {
   const skillsById = Object.fromEntries(
     skills.map((skill) => [skill.id, skill]),
   )
+
+  const subcategoryToCategoryId =
+    buildSubcategoryToCategoryId(categories)
 
   return users.filter((user) =>
     userMatchesFilters(
       user,
       skillsById,
       filters,
+      subcategoryToCategoryId,
     ),
   )
 }

@@ -128,6 +128,7 @@ export default function CatalogPage() {
       users,
       skills,
       filters,
+      categories,
     ) as HomeUser[]
 
     result = filterSkills(
@@ -141,6 +142,7 @@ export default function CatalogPage() {
     users,
     skills,
     filters,
+    categories,
     searchQuery,
     isLoading,
     error,
