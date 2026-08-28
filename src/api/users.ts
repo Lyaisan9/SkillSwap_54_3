@@ -13,15 +13,30 @@ export async function fetchUserById(id: string): Promise<User | undefined> {
   return users.find((user) => user.id === id)
 }
 
-export async function loginUser(email: string, password: string): Promise<User> {
-  const users = await fetchUsers();
+export async function loginUser(
+  email: string,
+  password: string,
+): Promise<User> {
+  const users = await fetchUsers()
 
-  const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
+  const user = users.find(
+    (u) =>
+      u.email.toLowerCase() === email.toLowerCase(),
+  )
 
-  if(!user || user.password !== password) {
+  if (!user || user.password !== password) {
     throw new Error('Invalid email or password')
-  };
+  }
 
-  const {password: _, ...userWithoutPassword} = user;
-  return userWithoutPassword as User;
+  return {
+    id: user.id,
+    name: user.name,
+    city: user.city,
+    gender: user.gender,
+    dateOfBirth: user.dateOfBirth,
+    photo: user.photo,
+    about: user.about,
+    skills: user.skills,
+    wantsToLearn: user.wantsToLearn,
+  }
 }
